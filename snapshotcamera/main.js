@@ -92,12 +92,17 @@ function remember(settings) {
     }
 }
 
+function darkBackground(settings) {
+    return Boolean(settings.blackBackground);
+}
+
 function panel(el, settings, id, index, x, width, height, large) {
     const streaming = large && detailVideo(settings);
     const valid = validCamera(id);
     const state = valid ? retoon.state(id) : null;
-    const box = el.box({ x, y: 0, w: width, h: height, bg: large ? "background" : "card",
-        border: 0, radius: large ? 0 : 16 });
+    const dark = large || darkBackground(settings);
+    const box = el.box({ x, y: 0, w: width, h: height, bg: dark ? "background" : "card",
+        border: 0, radius: dark ? 0 : 16 });
     const name = cameraName(settings, id, index, state);
     box.icon("mdi:video", { x: 12, y: 10, size: "small", color: "accent" });
     box.text(name, { x: 46, y: 13, w: Math.max(0, width - 58), font: "head" });
@@ -129,8 +134,9 @@ function panel(el, settings, id, index, x, width, height, large) {
 
 function draw(el, full, settings) {
     // Include the card's own background/padding and the gap between panels.
-    // On a tile the card keeps its standard dark grey; the full screen is black.
-    if (full) el.set({ bg: "background", border: 0, radius: 0 });
+    // A tile keeps the standard dark grey card unless "Zwarte achtergrond" is set;
+    // the full screen is always black.
+    if (full || darkBackground(settings)) el.set({ bg: "background", border: 0, radius: 0 });
     remember(settings);
     const ids = cameras(settings);
     const focus = selected && selected.key === settingsKey(settings) && selected.index < ids.length

@@ -1,10 +1,10 @@
 # SnapshotCamera
 
-Een of twee camera's via de Home Assistant-systeemkoppeling. De kaart haalt snapshots op; tik op een camera voor alleen dat beeld in details, met optioneel MJPEG. Een geanimeerde GIF kan ook op de overzichtskaart bewegen, zie Beeldformaten en problemen. De kaart is de standaard donkergrijze tegel; de ruimte rond de beelden is zwart. Vereist ReToon 1.50 of hoger / app-API 10. Toon 1 is niet getest.
+Een of twee camera's via de Home Assistant-systeemkoppeling. De kaart haalt snapshots op; tik op een camera voor alleen dat beeld in details, met optioneel MJPEG. Een geanimeerde GIF kan ook op de overzichtskaart bewegen, zie Beeldformaten en problemen. De kaart is de standaard donkergrijze tegel; de ruimte rond de beelden is zwart. Met de instelling **Zwarte achtergrond** onder Apps wordt de hele kaart zwart in plaats van de tegelkleur. Vereist ReToon 1.50 of hoger / app-API 10. Toon 1 is niet getest.
 
 ## Instellen
 
-Kies onder **Apps → SnapshotCamera** de standaardcamera's en namen, één/twee beelden, het snapshotinterval en de standaard voor detailvideo. Het interval (2–300 seconden, standaard 5) en de maximale MJPEG-snelheid (1–10 fps, standaard 5) zijn gedeeld voor alle kaarten.
+Kies onder **Apps → SnapshotCamera** de standaardcamera's en namen, één/twee beelden, het snapshotinterval en de standaard voor detailvideo. Het interval (2–300 seconden, standaard 5) en de maximale MJPEG-snelheid (1–10 fps, standaard 5) zijn gedeeld voor alle kaarten. Met **Zwarte achtergrond** (standaard uit) tekent de app de hele kaart zwart; zonder deze instelling is de kaart de standaard donkergrijze tegel.
 
 Voeg op een pagina een **App**-kaart toe en kies SnapshotCamera. De kaarteditor heeft slechts twee instellingen:
 
