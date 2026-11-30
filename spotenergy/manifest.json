@@ -1,10 +1,10 @@
 {
 	"id": "spotenergy",
 	"name": "SpotEnergy",
-	"version": "3.0.0",
+	"version": "3.1.0",
 	"api": 1,
 	"main": "main.js",
-	"description": "Dynamic electricity prices for the Netherlands (ENTSO-E, easyEnergy as backup), with taxes, as a tile and a full-screen graph.",
+	"description": "Dynamic electricity prices for the Netherlands (ENTSO-E, easyEnergy as backup), with taxes, as a tile and a full-screen graph. Optionally shows the daily gas price (easyEnergy) on the card, next to the electricity price.",
 	"author": "Igor Ybema",
 	"tile": { "height": 190 },
 	"settings": [
@@ -13,6 +13,9 @@
 		{ "key": "tariffEnergyTax", "label": "Energy tax (EUR/kWh, without VAT)", "type": "number", "default": 0.09161157 },
 		{ "key": "tariffODETax", "label": "ODE (EUR/kWh)", "type": "number", "default": 0 },
 		{ "key": "tariffBonus", "label": "Supplier mark-up (EUR/kWh)", "type": "number", "default": 0 },
+		{ "key": "showGasPrice", "label": "Gasprijs tonen", "type": "bool", "default": false },
+		{ "key": "tariffGasEnergyTax", "label": "Energiebelasting gas (EUR/m3, exclusief btw)", "type": "number", "default": 0.60066 },
+		{ "key": "tariffGasBonus", "label": "Leveranciersopslag gas (EUR/m3)", "type": "number", "default": 0.08 },
 		{ "key": "tariffVAT", "label": "VAT (%)", "type": "number", "default": 21 },
 		{ "key": "lookbackHours", "label": "Hours back", "type": "number", "default": 2 },
 		{ "key": "lookforwardHours", "label": "Hours ahead", "type": "number", "default": 18 },

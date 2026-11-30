@@ -11,6 +11,10 @@ let startTime = 0;		// ms, the first bar
 let minTariff = 0, maxTariff = 0, q1 = 0, median = 0, q3 = 0;
 let status = "Loading prices...";
 
+// the daily gas price: one value a day, all 24 hours are equal
+let gasPrices = [];	// hourly rows of today, price in EUR/m3 without taxes
+let gasDay = 0;		// ms, 00:00 local time of the day gasPrices belong to
+
 // ---- statistics (spotenergy.js of the original) --------------------------------
 function getMedian(args) {
 	if (!args.length) return 0;
@@ -40,6 +44,24 @@ function normalizeTariff(t) {
 
 function euro(t) {
 	return "€" + normalizeTariff(t).toFixed(4);
+}
+
+function normalizeGas(t) {
+	const s = S();
+	return s.includeTax ?
+		(s.tariffGasEnergyTax + s.tariffGasBonus + t) * (s.tariffVAT / 100 + 1) : t;
+}
+
+// under EUR 1 in whole cents (38c/kWh), from EUR 1 in euros with two decimals
+function formatTariff(v, unit) {
+	return v < 1 ? Math.round(v * 100) + "c/" + unit
+		: "€ " + v.toFixed(2).replace(".", ",") + " /" + unit;
+}
+
+function todayStart() {
+	const day = new Date();
+	day.setHours(0, 0, 0, 0);
+	return day.getTime();
 }
 
 // the bar now; computed again every quarter, not only when prices are fetched
@@ -192,6 +214,36 @@ async function fetchEasyenergy(start, end) {
 		.filter(p => p.timestamp >= start.getTime() && p.timestamp <= end.getTime());
 }
 
+// the gas day price is published the evening before; fetched on the first tick
+// of a new day, so it refreshes itself every night. easyEnergy gives the Dutch
+// day-ahead gas price in EUR/m3; ENTSO-E has no gas.
+async function fetchGas(start, end) {
+	const url = "https://price-graph.mijn.easyenergy.com/api/prices?start=" + isoDate(start) +
+		"&end=" + isoDate(end) + "&type=gas&granularity=hour";
+	const r = await retoon.fetch(url, { timeout: 30 });
+	if (r.status !== 200) throw new Error("easyEnergy answered " + r.status);
+	const prices = JSON.parse(r.text).prices
+		.map(p => ({ from: Date.parse(p.from), price: p.price }))
+		.filter(p => p.from >= start.getTime() && p.from < end.getTime());
+	if (!prices.length) throw new Error("easyEnergy gave no gas prices");
+	return prices;
+}
+
+async function refreshGas() {
+	const day = todayStart();
+	try {
+		gasPrices = await fetchGas(new Date(day), new Date(day + 86400000));
+		gasDay = day;
+	} catch (e) {
+		console.log("easyEnergy gas: " + e.message);
+	}
+}
+
+function gasPriceToday() {
+	if (!gasPrices.length || gasDay !== todayStart()) return NaN;
+	return gasPrices.reduce((p, c) => p + c.price / gasPrices.length, 0);
+}
+
 async function refresh() {
 	const [start, end] = graphWindow();
 	try {
@@ -248,6 +300,22 @@ function drawGraph(el, x, y, w, h, quarter, big) {
 retoon.tile((el) => {
 	const w = el.width, h = el.height;
 	const t = currentTariff();
+	if (S().showGasPrice) {
+		// one compact line, no header: the electricity price (coloured) and,
+		// when available, the daily gas price right after it
+		const gas = normalizeGas(gasPriceToday());
+		el.text("Stroom: " + (isNaN(t) ? "?" : formatTariff(normalizeTariff(t), "kWh")),
+			{ x: 0, y: 0, font: "body", color: isNaN(t) ? "text" : tariffTextColor(t) });
+		if (!isNaN(gas))
+			el.text("Gas: " + formatTariff(gas, "m³"),
+				{ x: w, y: 0, align: "top-right", font: "body", color: "text" });
+		if (status || isNaN(t)) {
+			el.text(status || "No price for now", { x: 0, y: 26, font: "body" });
+			return;
+		}
+		drawGraph(el, 0, 34, w, h - 34, false, false);
+		return;
+	}
 	el.text("Huidig tarief", { x: 0, y: 0, font: "small", color: "muted" });
 	if (status || isNaN(t)) {
 		el.text(status || "No price for now", { x: 0, y: 26, font: "body" });
@@ -279,12 +347,15 @@ function untilNextQuarter() {
 async function tick() {
 	if (new Date().getMinutes() < 15 || !tariffValues.length || nowIndex(false) >= tariffValues.length)
 		await refresh();
+	if (S().showGasPrice && gasDay !== todayStart())
+		await refreshGas();
 	retoon.update();
 	// no prices yet (no network at start, a server down): again in a minute
 	setTimeout(tick, tariffValues.length ? untilNextQuarter() : 60000);
 }
 
 retoon.onSettings(async () => {
+	if (S().showGasPrice && !gasPrices.length) await refreshGas();
 	await refresh();
 	retoon.update();
 });
