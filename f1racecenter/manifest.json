@@ -1,0 +1,68 @@
+{
+  "id": "f1racecenter",
+  "name": "F1 Race Center",
+  "version": "1.0.29",
+  "api": 14,
+  "main": "main.js",
+  "description": "F1 dashboard voor Home Assistant en ReToon",
+  "tile": {
+    "height": 400
+  },
+  "cardSettings": [
+    {
+      "key": "race",
+      "label": "race",
+      "type": "entity",
+      "default": "sensor.f1_next_race"
+    },
+    {
+      "key": "weather",
+      "label": "weather",
+      "type": "entity",
+      "default": "sensor.f1_weather"
+    },
+    {
+      "key": "drivers",
+      "label": "drivers",
+      "type": "entity",
+      "default": "sensor.f1_driver_standings"
+    },
+    {
+      "key": "teams",
+      "label": "teams",
+      "type": "entity",
+      "default": "sensor.f1_constructor_standings"
+    },
+    {
+      "key": "roster",
+      "label": "roster",
+      "type": "entity",
+      "default": "sensor.f1_driver_list"
+    },
+    {
+      "key": "calendar",
+      "label": "calendar",
+      "type": "entity",
+      "default": "sensor.f1_current_season"
+    },
+    {
+      "key": "results",
+      "label": "results",
+      "type": "entity",
+      "default": "sensor.f1_last_race_results"
+    },
+    {
+      "key": "history",
+      "label": "Seizoensuitslagen",
+      "type": "entity",
+      "default": "sensor.f1_season_results"
+    },
+    {
+      "key": "showPictures",
+      "label": "Afbeeldingen tonen",
+      "type": "bool",
+      "default": false
+    }
+  ],
+  "author": "eppo2001"
+}
