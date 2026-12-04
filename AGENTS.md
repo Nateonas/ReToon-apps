@@ -288,6 +288,8 @@ cards are dark grey (`card`).
 - 12 (ReToon 1.66): `el.arc`, a part of a ring as one object.
 - 15 (ReToon 1.93): `el.image({ camera })` also takes a Home Assistant image
   entity (`image.*`, in the manifest's `cameras`), as a still picture.
+- 16 (ReToon 1.95): `el.qr({ text, w, x, y, align })`, a QR code of a text
+  drawn by the Toon (a guest WiFi code: `WIFI:T:WPA;S:<name>;P:<password>;;`).
 
 ## The shape of an app
 
