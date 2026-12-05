@@ -130,7 +130,22 @@ function minutes(s) {
 	return Math.max(1, Math.min(1440, Number.isFinite(n) ? n : 15));
 }
 
+function staticQr(el, title, ssid, password) {
+	el.text(title || ssid, { x: 0, y: 4, w: el.width, textAlign: "center", font: "head" });
+	const side = Math.floor(Math.min(el.width, el.height - 44));
+	if (side < 120) {
+		el.text("Open this card to enlarge the QR code", { align: "center", w: el.width, textAlign: "center" });
+		return;
+	}
+	const escape = value => value.replace(/[\\;,:\"]/g, "\\$&");
+	el.qr({ text: `WIFI:T:WPA;S:${escape(ssid)};P:${escape(password)};;`, x: Math.floor((el.width - side) / 2), y: 40, w: side });
+}
+
 function draw(el, s, full) {
+	if (typeof s.wifiSsid === "string" && s.wifiSsid && typeof s.wifiPassword === "string" && s.wifiPassword) {
+		staticQr(el, s.title, s.wifiSsid, s.wifiPassword);
+		return;
+	}
 	const e = ids(s);
 	if (!e.voucher) {
 		el.icon("mdi:wifi", { align: "top-mid", y: 40, size: "big", color: "muted" });
