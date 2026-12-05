@@ -1,7 +1,7 @@
 {
   "id": "f1racecenter",
   "name": "F1 Race Center",
-  "version": "1.0.29",
+  "version": "1.0.34",
   "api": 14,
   "main": "main.js",
   "description": "F1 dashboard voor Home Assistant en ReToon",
@@ -11,43 +11,43 @@
   "cardSettings": [
     {
       "key": "race",
-      "label": "race",
+      "label": "Volgende race",
       "type": "entity",
       "default": "sensor.f1_next_race"
     },
     {
       "key": "weather",
-      "label": "weather",
+      "label": "Weersverwachting",
       "type": "entity",
       "default": "sensor.f1_weather"
     },
     {
       "key": "drivers",
-      "label": "drivers",
+      "label": "WK-stand coureurs",
       "type": "entity",
       "default": "sensor.f1_driver_standings"
     },
     {
       "key": "teams",
-      "label": "teams",
+      "label": "WK-stand constructeurs",
       "type": "entity",
       "default": "sensor.f1_constructor_standings"
     },
     {
       "key": "roster",
-      "label": "roster",
+      "label": "Coureurslijst",
       "type": "entity",
       "default": "sensor.f1_driver_list"
     },
     {
       "key": "calendar",
-      "label": "calendar",
+      "label": "Seizoenskalender",
       "type": "entity",
       "default": "sensor.f1_current_season"
     },
     {
       "key": "results",
-      "label": "results",
+      "label": "Laatste race-uitslag",
       "type": "entity",
       "default": "sensor.f1_last_race_results"
     },
@@ -58,8 +58,26 @@
       "default": "sensor.f1_season_results"
     },
     {
-      "key": "showPictures",
-      "label": "Afbeeldingen tonen",
+      "key": "showHeader",
+      "label": "Kopbalk tonen",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "liveTop",
+      "label": "Informatiebalk Live bovenaan",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "resultsBottom",
+      "label": "Informatiebalk Uitslagen onderaan",
+      "type": "bool",
+      "default": false
+    },
+    {
+      "key": "navTop",
+      "label": "App-navigatie bovenaan",
       "type": "bool",
       "default": false
     }
