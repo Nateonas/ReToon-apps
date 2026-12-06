@@ -96,7 +96,10 @@ Setting types: `text`, `secret` (password field), `number`, `bool`,
 `text`/`number`/`bool`, `max`, `addLabel`, `units`), and from level 9
 `color` (a colour list; the value is a colour name or `#rrggbb`, `""` =
 the app's own) and `select` (`options`: values or `{ value, label }`; the
-value is the chosen one). Every setting has
+value is the chosen one), and from level 17 `location` (a map in the web
+interface; the value is `{ lat, lon, source }`, or `""` for Home
+Assistant's home location: read that from `zone.home`'s `latitude` and
+`longitude`, and `watch` it). Every setting has
 `key` and `label`; give a `default`.
 
 Settings per card (level 10): an app placed on several cards (a clock on a
@@ -139,7 +142,9 @@ retoon.notify(msg, fn)     banner at the top or popup in the middle; msg: { titl
                            "none"|"beep"|"chime"|"alarm"|wav name, volume: 0-100, tag, dismiss,
                            wake }; fn(label) after a button, fn(null) when closed without one.
                            Same tag = replaces the old message. Returns false if msg is no object
-retoon.sound(name, volume) "beep" | "chime" | wav name; volume 0-100 optional
+retoon.sound(name, volume) "beep" | "chime" | wav name; volume 0-100 optional. From level 17 a
+                           name is first looked for as <name>.wav in the app's own folder
+                           (PCM WAV, 8/16 bit, 16 kHz is enough), also for notify's sound
 retoon.publish(topic, payload, opts)
                            MQTT message on the Toon's own broker (level 5); payload a
                            string, or anything else as JSON; opts: { retain }; null
@@ -161,6 +166,8 @@ retoon.call(service, data, opts)
                            1.37 a call waits for the connection (up to a minute); on 1.36 it
                            rejects at once just after a start: retry such a call after a minute
 retoon.app                 { id, name, version }
+retoon.model               "toon1" | "toon2" (level 17): the Toon 1 has a much louder speaker,
+                           the Toon 2 a buzzer
 retoon.log(...args)        log line "app <id>: ..." (console.log is the same)
 setTimeout, setInterval, clearTimeout, clearInterval
 ```
@@ -290,6 +297,9 @@ cards are dark grey (`card`).
   entity (`image.*`, in the manifest's `cameras`), as a still picture.
 - 16 (ReToon 1.95): `el.qr({ text, w, x, y, align })`, a QR code of a text
   drawn by the Toon (a guest WiFi code: `WIFI:T:WPA;S:<name>;P:<password>;;`).
+- 17 (ReToon 1.98): an app's own sounds (`retoon.sound("name")` and the
+  `sound` of `retoon.notify` play `name.wav` from the app's folder);
+  `retoon.model` (`"toon1"` or `"toon2"`); setting type `location` (a map).
 
 ## The shape of an app
 

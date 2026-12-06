@@ -87,6 +87,7 @@ The web interface makes a form from `settings`. The values are in
 | `entities` | A list of entities, each with extra `fields` (`text`, `number` or `bool`); also `max` and `addLabel` | `[{ "entity": "...", <field keys> }]` |
 | `color` | A colour list (white, red, teal…, or an own colour); level 9 | a colour name or `"#rrggbb"`, `""` for Standard (the app's own): give it straight to `color` or `bg` |
 | `select` | A list to choose from; `options`: values (`["small", "large"]`) or `[{ "value": "small", "label": "Small" }]`; level 9 | the chosen value, a string |
+| `location` | A map: Home Assistant's home location as the default, this device's location (the browser asks), or a place tapped on the map; level 17 | `{ lat, lon, source }` (`source` `"browser"` or `"map"`), or `""`: follow Home Assistant's home location, which the app reads from `zone.home` (`attributes.latitude`, `attributes.longitude`; `watch` it) |
 
 `units` (with `entity` and `entities`) limits the picker to entities in those
 units, e.g. `["W", "kW"]`. See `powerflow/manifest.json` for an `entities`
@@ -183,7 +184,8 @@ be drawn.
 | `retoon.state(id)` | `{ state, value, unit, name, attributes }`, or `null` when unknown. `state` is the text, `value` the state as a number (`NaN` if it is not one), `unit` the unit or `null`, `name` the friendly name. Only entities in a `watch` list are kept up to date |
 | `retoon.fetch(url, opts)` | http or https. `opts`: `method`, `headers` (object), `body` (string), `timeout` (seconds, 1–120, default 30), and for HTTP authentication `user`, `password` and `auth` (`"basic"`, `"digest"` or `"any"`, the default when a user is given). A Promise of `{ status, text, headers }` (`headers`: the answer's, names in lower case; level 4). It resolves for every HTTP status (check `status`) and rejects only when there was no answer. At most 4 MB |
 | `retoon.notify(msg, fn)` | Show a message on the Toon: a banner at the top, or a popup in the middle (see [Notifications](#notifications)). `fn(button)` is called with the label of the tapped button, or with `null` when the message was closed without one. Returns `false` when `msg` is not an object |
-| `retoon.sound(name, volume)` | Play `"beep"`, `"chime"` or a WAV file from the Toon's sound folder. `volume` 0–100 is optional (default: the Toon's sound setting) |
+| `retoon.sound(name, volume)` | Play `"beep"`, `"chime"` or a WAV file from the Toon's sound folder. `volume` 0–100 is optional (default: the Toon's sound setting). From level 17 `name` is first looked for as `name.wav` in the app's own folder (PCM WAV, 8 or 16 bit; 16 kHz is enough), and so is the `sound` of `retoon.notify` |
+| `retoon.model` | `"toon1"` or `"toon2"` (level 17). The Toon 1 has a much louder speaker than the Toon 2's buzzer: an alarm at volume 100 on a Toon 2 sounds about like 45 on a Toon 1 |
 | `retoon.publish(topic, payload, opts)` | Send an MQTT message on the Toon's own broker (see [MQTT](#mqtt-on-the-toon)). `payload`: a string, or anything else as JSON; `opts`: `{ retain }`. Returns `false` when the broker cannot be reached. Level 5 |
 | `retoon.subscribe(pattern, fn)` | `fn(topic, payload)` for every message on a topic that matches (`+` and `#` as in MQTT); `payload` is a string. Kept (retained) messages arrive right away. A second call with the same pattern replaces `fn`; at most 32 per app. Level 5 |
 | `retoon.unsubscribe(pattern)` | Stop that subscription. Level 5 |
@@ -371,6 +373,7 @@ start it.
 | 14 | `el.icon` sizes `96` and `144`; sections and `showIf` in `settings` and `cardSettings` (ReToon 1.86 and later) |
 | 15 | `el.image({ camera })` also shows Home Assistant image entities (`image.*`), listed in `cameras` (ReToon 1.93 and later) |
 | 16 | `el.qr`: a QR code of a text, drawn by the Toon (ReToon 1.95 and later) |
+| 17 | An app's own WAV sounds; `retoon.model`; settings of type `location`, a map (ReToon 1.98 and later) |
 
 ## Trying it, and publishing it
 
