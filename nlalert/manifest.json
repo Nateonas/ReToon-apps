@@ -1,0 +1,16 @@
+{
+	"id": "nlalert",
+	"name": "NL-Alert",
+	"version": "1.0.0",
+	"api": 17,
+	"main": "main.js",
+	"description": "Een NL-Alert voor jouw locatie verschijnt op het scherm als pop-up met het bekende alarmgeluid, ook zonder kaart op een pagina: installeren is genoeg. De locatie is de thuislocatie van Home Assistant, of een plek die je op de kaart kiest. Op een kaart: of er nu een NL-Alert geldt, en de recente NL-Alerts.",
+	"author": "ReToon",
+	"tile": { "height": 150 },
+	"settings": [
+		{ "key": "location", "label": "Locatie", "type": "location", "default": "" },
+		{ "key": "language", "label": "Taal van de melding", "type": "select",
+			"options": [{ "value": "nl", "label": "Nederlands" }, { "value": "en", "label": "Engels" }], "default": "nl" },
+		{ "key": "sound", "label": "Alarmgeluid bij een melding", "type": "bool", "default": true }
+	]
+}
