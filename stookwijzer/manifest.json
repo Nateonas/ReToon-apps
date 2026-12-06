@@ -1,0 +1,16 @@
+{
+	"id": "stookwijzer",
+	"name": "Stookwijzer",
+	"version": "1.0.6",
+	"api": 9,
+	"main": "main.js",
+	"description": "Stookadvies van de RIVM Stookwijzer voor je postcode: een houtvuurtje in rood, oranje of groen op de kaart, met uitleg, gebied, geldigheid en de komende tijdsblokken op het volle scherm.\n\nDoor Joost",
+	"author": "Joost van der Kuijp",
+	"tile": { "height": 150 },
+	"settings": [
+		{ "key": "postcode", "label": "Postcode (bijv. 3881AA of 3881)", "type": "text", "default": "" },
+		{ "key": "yellowColor", "label": "Kleur van het vuurtje bij code geel (geen stookwaarschuwing)", "type": "select",
+			"options": [{ "value": "green", "label": "Groen" }, { "value": "yellow", "label": "Geel, zoals de Stookwijzer" }], "default": "green" },
+		{ "key": "cardBg", "label": "Hele kaart inkleuren bij code oranje en rood", "type": "bool", "default": false }
+	]
+}
