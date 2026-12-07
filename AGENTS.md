@@ -145,6 +145,10 @@ retoon.notify(msg, fn)     banner at the top or popup in the middle; msg: { titl
 retoon.sound(name, volume) "beep" | "chime" | wav name; volume 0-100 optional. From level 17 a
                            name is first looked for as <name>.wav in the app's own folder
                            (PCM WAV, 8/16 bit, 16 kHz is enough), also for notify's sound
+retoon.preload(files, opts) level 18: decode pictures of the app's folder ahead at opts
+                           { w, h } (as el.image, standard 320 x 240); files a name or list.
+                           Then el.image/el.set({ file }) show them at once (animation).
+                           Not shown: kept a minute
 retoon.publish(topic, payload, opts)
                            MQTT message on the Toon's own broker (level 5); payload a
                            string, or anything else as JSON; opts: { retain }; null
@@ -241,7 +245,10 @@ el.image(opts)                       picture from a URL (level 6): JPEG (not pro
                                      shown. Keep streams small (640 x 360): a Toon 1 manages
                                      about 4 frames a second. From 1.39 progressive
                                      JPEGs work too; level 11 (ReToon 1.59) also decodes GIFs,
-                                     including animation, through the same image function
+                                     including animation, through the same image function.
+                                     Level 18: file ("cat.png", "frames/cat1.png") instead of
+                                     url: JPEG/PNG/GIF from the app's own folder, no network,
+                                     max 8 MB; el.set({ file }) swaps it (see retoon.preload)
 el.onClick(fn)                       fn() when tapped
 el.set(opts)                         change in place: any option, a text's { text },
                                      a flow's { speed, color }, a time picker's { value }
@@ -300,6 +307,9 @@ cards are dark grey (`card`).
 - 17 (ReToon 1.98): an app's own sounds (`retoon.sound("name")` and the
   `sound` of `retoon.notify` play `name.wav` from the app's folder);
   `retoon.model` (`"toon1"` or `"toon2"`); setting type `location` (a map).
+- 18 (ReToon 1.102): pictures from the app's own folder: `el.image({ file })`,
+  `el.set({ file })` to swap one, `retoon.preload(files, { w, h })` to decode
+  ahead (an animation of separate pictures, fully offline).
 
 ## The shape of an app
 
