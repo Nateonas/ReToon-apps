@@ -1,10 +1,10 @@
 {
   "id": "snapshotcamera",
   "name": "SnapshotCamera",
-  "version": "1.2.3",
-  "api": 10,
+  "version": "1.3.0",
+  "api": 13,
   "main": "main.js",
-  "description": "Een of twee camera's via de Home Assistant-systeemkoppeling. Kies standaardcamera's onder Apps of een eigen cameralijst per kaart. De kaart toont snapshots; detailvideo is per kaart instelbaar. Interval en fps zijn gedeeld. Vereist ReToon 1.50 of hoger.",
+  "description": "Een of twee camera's via de Home Assistant-systeemkoppeling. Kies standaardcamera's onder Apps of een eigen cameralijst per kaart. De kaart toont het beeld met instelbare rand en optioneel uitvullen, met de naam en status eroverheen; detailvideo is per kaart instelbaar. Interval en fps zijn gedeeld. Vereist ReToon 1.85 of hoger.",
   "author": "dEADkIRK",
   "cameras": [
     "camera.*"
@@ -60,6 +60,18 @@
       "label": "Beelden per seconde bij MJPEG (1–10)",
       "type": "number",
       "default": 5
+    },
+    {
+      "key": "border",
+      "label": "Rand rond het beeld (pixels)",
+      "type": "number",
+      "default": 8
+    },
+    {
+      "key": "fill",
+      "label": "Uitvullen (links en rechts bijsnijden)",
+      "type": "bool",
+      "default": false
     }
   ],
   "cardSettings": [
