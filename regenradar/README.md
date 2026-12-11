@@ -7,6 +7,12 @@ vloeiende grafiek met de regenzwaarte in kleur. Als je op de kaart tikt,
 opent het volledige scherm met een schaal (licht / matig / zwaar / zeer
 zwaar), tijden per kwartier, het totaal in mm en de zwaarste intensiteit.
 
+Op de kaart krijgt de grafiek de volle hoogte; de samenvatting staat erop
+geprojecteerd, rechts van de nu-lijn, op een halftransparante balk in de
+kaartkleur die net zo breed is als de kop. De balk wordt pas zichtbaar waar
+de grafiek eronderdoor loopt, dus doorgaans alleen bij zware regen. Het
+volledige scherm houdt de kop boven de grafiek.
+
 Vereist ReToon met app-API 2 of hoger (elke recente ReToon).
 
 ## Installeren
