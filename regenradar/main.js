@@ -422,8 +422,11 @@ function drawGraph(el, x, y, w, h, big) {
 			el.text(hhmm(r.t), { x: lx, y: y + gh + 3, font: "small", color: "muted" });
 	});
 
-	// nu-lijn
-	const nx = x + Math.max(0, Math.min(1, (Date.now() - t0) / (n * STEP))) * w;
+	// nu-lijn: op de linkerrand van het lopende blok van 5 minuten, zodat ze
+	// altijd helemaal links staat (het venster begint bij dat blok) en niet
+	// meer door de eerste kolom schuift; de data is zelf ook per 5 minuten,
+	// dus een fijnere positie zou niet eerlijker zijn
+	const nx = x + Math.max(0, Math.min(n - 1, Math.floor((Date.now() - t0) / STEP))) * bw;
 	el.box({ x: nx - 1, y, w: 2, h: gh, bg: "accent", opacity: 0.8 });
 }
 
@@ -444,7 +447,7 @@ function outsideTemp() {
 }
 
 // kopregel; op smalle kaarten kortere tekst, kleinere letter, geen plaatsnaam
-function header(el, big) {
+function header(el, big, strip) {
 	const narrow = !big && el.width < 380;
 	const tiny = !big && el.width < 300;
 	const temp = outsideTemp();
@@ -453,11 +456,21 @@ function header(el, big) {
 	const icon = s.kind === "rain" ? "mdi:weather-pouring" : s.kind === "soon" ? "mdi:weather-partly-rainy"
 		: s.kind === "dry" ? "mdi:weather-cloudy" : "mdi:radar";
 	const col = s.kind === "rain" ? COLORS.matig : s.kind === "soon" ? "warn" : s.kind === "dry" ? "ok" : "muted";
-	el.icon(icon, { x: 0, y: 0, size: big ? "big" : "mid", color: col });
+	if (strip) {
+		// balk in de kaartkleur achter icoon en samenvatting: op de kale kaart
+		// onzichtbaar, pas zichtbaar waar de grafiek eronderdoor loopt. Ze is
+		// zo breed als de kop; de breedte is geschat, want de API kent geen
+		// tekstmeting. Ze begint rechts van de nu-lijn (2 px op de rand).
+		const cw = tiny ? 7.5 : narrow ? 9 : 11;	// geschatte pixels per teken
+		el.box({ x: 4, y: 0, w: Math.min(el.width - 4, 64 + s.text.length * cw), h: 46,
+			bg: "card", opacity: 0.45 });
+	}
+	// op de kaart links van de tekst, met rust naast de nu-lijn op de rand
+	el.icon(icon, { x: big ? 0 : 12, y: 0, size: big ? "big" : "mid", color: col });
 	// op het grote scherm staat rechtsboven de sluitknop: daar komt de
 	// temperatuur direct achter de verwachting
 	const text = big && temp ? s.text + "   |   " + temp : s.text;
-	el.text(text, { x: big ? 60 : 44, y: tiny ? 8 : 4, font: big ? "mid" : tiny ? "small" : narrow ? "body" : "head",
+	el.text(text, { x: big ? 60 : 56, y: tiny ? 8 : 4, font: big ? "mid" : tiny ? "small" : narrow ? "body" : "head",
 		color: s.kind === "none" && error ? "bad" : "text" });
 	if (big) return;
 	// kaart: temperatuur rechtsboven, plaatsnaam (als aangevinkt) eronder
@@ -469,9 +482,14 @@ function header(el, big) {
 }
 
 function drawTile(el) {
-	header(el, false);
-	if (!upcoming().length) return;
-	drawGraph(el, 0, 46, el.width, el.height - 46, false);
+	const hasData = !!upcoming().length;
+	// The graph gets the whole card; the header is projected over it on a
+	// translucent strip in the card colour, only as wide as the header, so
+	// it is visible just where the graph reaches under the text (usually
+	// heavy rain only). Without data there is no graph and the header sits
+	// on the card.
+	if (hasData) drawGraph(el, 0, 0, el.width, el.height, false);
+	header(el, false, hasData);
 }
 
 function drawScreen(el) {
