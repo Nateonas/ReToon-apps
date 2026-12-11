@@ -42,6 +42,14 @@ function euro(t) {
 	return "€" + normalizeTariff(t).toFixed(4);
 }
 
+// compact tariff for the tile: whole cents under a euro ("33 c/kWh"),
+// two decimals above ("€ 1,00 /kWh"); rounded from the same normalized value
+function tariffText(t) {
+	const cents = Math.round(normalizeTariff(t) * 100);
+	if (cents > -100 && cents < 100) return cents + " c/kWh";
+	return "€ " + (cents / 100).toFixed(2).replace(".", ",") + " /kWh";
+}
+
 // the bar now; computed again every quarter, not only when prices are fetched
 function nowIndex(quarter) {
 	const steps = Math.floor((Date.now() - startTime) / (quarter ? 900000 : 3600000));
@@ -248,13 +256,20 @@ function drawGraph(el, x, y, w, h, quarter, big) {
 retoon.tile((el) => {
 	const w = el.width, h = el.height;
 	const t = currentTariff();
-	el.text("Huidig tarief", { x: 0, y: 0, font: "small", color: "muted" });
+	if (!status && !isNaN(t)) {
+		// the graph gets the whole card; the title is projected over it on a
+		// translucent strip in the background colour, so the strip only shows
+		// where the graph reaches under the text
+		drawGraph(el, 0, 0, w, h, false, false);
+		el.box({ x: 0, y: 0, w, h: 34, bg: "background", opacity: 0.45 });
+	}
+	el.icon("mdi:lightning-bolt", { x: 0, y: 4, size: "small", color: "#ffffff" });
 	if (status || isNaN(t)) {
-		el.text(status || "No price for now", { x: 0, y: 26, font: "body" });
+		el.text(status || "No price for now", { x: 34, y: 6, font: "body" });
 		return;
 	}
-	el.text(euro(t), { x: 0, y: 20, font: "head", color: tariffTextColor(t) });
-	drawGraph(el, 0, 56, w, h - 56, false, false);
+	el.text("Nu:", { x: 34, y: 4, font: "head" });
+	el.text(tariffText(t), { x: 96, y: 4, font: "head", color: tariffTextColor(t) });
 });
 
 retoon.screen((el) => {
