@@ -1,7 +1,7 @@
 {
 	"id": "spotenergy",
 	"name": "SpotEnergy",
-	"version": "3.0.0",
+	"version": "3.1.0",
 	"api": 1,
 	"main": "main.js",
 	"description": "Dynamic electricity prices for the Netherlands (ENTSO-E, easyEnergy as backup), with taxes, as a tile and a full-screen graph.",
