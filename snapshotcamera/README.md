@@ -1,8 +1,17 @@
 # SnapshotCamera
 
-Een of twee camera's via de Home Assistant-systeemkoppeling. De kaart haalt snapshots op; tik op een camera voor alleen dat beeld in details, met optioneel MJPEG. Een geanimeerde GIF kan ook op de overzichtskaart bewegen, zie Beeldformaten en problemen. Vereist ReToon 1.50 of hoger / app-API 10. Toon 1 is niet getest.
+Een of twee camera's via de Home Assistant-systeemkoppeling. De kaart haalt snapshots op; tik op een camera voor alleen dat beeld in details, met optioneel MJPEG. Een geanimeerde GIF kan ook op de overzichtskaart bewegen, zie Beeldformaten en problemen. Vereist ReToon 1.85 of hoger / app-API 13. Getest op een Toon 1 met ReToon 1.101.
 
 Sinds 1.2.3 gebruikt het overzicht de kaartkleur van het dashboard en de detailweergave de achtergrondkleur van het scherm. Zo blijven cameranamen en statustekst leesbaar in Dag en Nacht. Bestaande kaart- en appinstellingen blijven behouden.
+
+Sinds 1.3.0 staan de naam en de status op een doorschijnende balk in de achtergrondkleur van het thema over het beeld, dus ook in Dag en Nacht leesbaar. De tegel heeft afgeronde hoeken. Twee instellingen onder Apps bepalen hoe het beeld op de tegel verschijnt:
+
+| Instelling | Werking |
+| --- | --- |
+| Rand rond het beeld (pixels) | Afstand tussen de kaarrand en het beeld, standaard 8. Met 0 reikt het beeld tot de kaarrand. |
+| Uitvullen (links en rechts bijsnijden) | Standaard uit: het hele beeld past binnen het oppervlak, met eventueel lege balken. Aan: het beeld wordt rond het midden bijgesneden zodat het het oppervlak volledig vult. |
+
+De standaardcombinatie (rand 8, uitvullen uit) toont het hele beeld zoals in 1.2.3; voor een volledig gevulde tegel kies je rand 0 met uitvullen aan. De rand geldt ook voor het detailscherm; uitvullen werkt alleen op de tegel, want het detailscherm toont altijd het hele beeld, onder de banner met de appnaam en de Sluiten-knop. Door de hogere API-eis (13) is ReToon 1.85 of hoger nodig.
 
 ## Instellen
 
@@ -50,7 +59,7 @@ Watch-registratie wordt na tekenen samengevoegd; één kaart schrijft de andere 
 
 ReToon ondersteunt baseline/progressive JPEG en PNG, en MJPEG voor bewegend beeld. Vanaf **ReToon 1.59 / app-API 11** worden ook GIF-afbeeldingen ondersteund, inclusief animatie. Dit is een uitbreiding van ReToons decoder: SnapshotCamera gebruikt dezelfde native `el.image({ camera: ... })`-functie en heeft geen eigen GIF-decoder, URL of extra token nodig.
 
-De algemene minimumversie van de app blijft ReToon 1.50 / API 10 voor de kaartinstellingen. Alleen voor GIF-bronnen is ReToon 1.59 of hoger nodig. Op eerdere versies kan zo'n camera leeg blijven; daar blijft vooraf omzetten naar JPEG/PNG een mogelijkheid. Alleen een extensie of Content-Type aanpassen converteert geen beeld.
+De algemene minimumversie van de app is sinds 1.3.0 ReToon 1.85 / API 13; oudere versies laden de app niet. GIF-ondersteuning bestaat al sinds ReToon 1.59 / API 11 en is daarmee in elke versie van deze app beschikbaar. Alleen een extensie of Content-Type aanpassen converteert geen beeld.
 
 **Buienradar:** de Home Assistant-integratie levert een geanimeerde GIF, soms met de misleidende HTTP-header `image/jpeg`. Met ReToon 1.59 of hoger hoeft die niet meer vooraf te worden geconverteerd. Selecteer de radar als gewone camera en kies voor het detailscherm **Snapshots**: ReToon kan de GIF zelf afspelen, zonder er een MJPEG-stream van te maken.
 
