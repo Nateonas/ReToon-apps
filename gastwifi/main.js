@@ -130,20 +130,85 @@ function minutes(s) {
 	return Math.max(1, Math.min(1440, Number.isFinite(n) ? n : 15));
 }
 
-function staticQr(el, title, ssid, password) {
-	el.text(title || ssid, { x: 0, y: 4, w: el.width, textAlign: "center", font: "head" });
+function wifiText(ssid, password) {
+	const escape = value => value.replace(/[\\;,:\"]/g, "\\$&");
+	return `WIFI:T:WPA;S:${escape(ssid)};P:${escape(password)};;`;
+}
+
+function drawQr(el, text, x, y, side) {
+	try {
+		el.qr({ text, x, y, w: side });
+	} catch (err) {
+		el.text("QR content too long or invalid", { x, y: y + side / 2 - 10, w: side, textAlign: "center", color: "bad", font: "small" });
+	}
+}
+
+function staticQr(el, title, text) {
+	el.text(title, { x: 0, y: 4, w: el.width, textAlign: "center", font: "head" });
 	const side = Math.floor(Math.min(el.width, el.height - 44));
 	if (side < 120) {
 		el.text("Open this card to enlarge the QR code", { align: "center", w: el.width, textAlign: "center" });
 		return;
 	}
-	const escape = value => value.replace(/[\\;,:\"]/g, "\\$&");
-	el.qr({ text: `WIFI:T:WPA;S:${escape(ssid)};P:${escape(password)};;`, x: Math.floor((el.width - side) / 2), y: 40, w: side });
+	drawQr(el, text, Math.floor((el.width - side) / 2), 40, side);
+}
+
+// The own code stays hidden until the button "Code" under the QR code is
+// tapped; then the button shows the code itself for 30 seconds (tap again to
+// hide it sooner).
+const REVEAL = 30;
+let revealUntil = 0;
+let revealTimer = null;
+
+function secondsLeft() {
+	return Math.max(0, Math.ceil((revealUntil - Date.now()) / 1000));
+}
+
+function stopReveal() {
+	revealUntil = 0;
+	if (revealTimer !== null) { clearTimeout(revealTimer); revealTimer = null; }
+	retoon.update();
+}
+
+function toggleReveal() {
+	if (secondsLeft() > 0) return stopReveal();
+	revealUntil = Date.now() + REVEAL * 1000;
+	revealTimer = setTimeout(stopReveal, REVEAL * 1000);
+	retoon.update();
+}
+
+// Own code and/or QR content (app settings): overrules the voucher and the
+// network name and password. No voucher buttons: there is nothing to refresh.
+function ownStatic(el, s, full) {
+	const code = String(s.staticCode || "").trim();
+	const ssid = typeof s.wifiSsid === "string" ? s.wifiSsid : "";
+	const pass = typeof s.wifiPassword === "string" ? s.wifiPassword : "";
+	const text = String(s.staticQr || "").trim() || (ssid && pass ? wifiText(ssid, pass) : "");
+	const title = String(s.title || "").trim() || ssid || "Gastwifi";
+	if (!code) return staticQr(el, title, text);
+
+	// title, the QR code in the middle, and under it the button "Code" that
+	// shows the code itself, in its place, for 30 seconds
+	el.text(title, { x: 0, y: 4, w: el.width, textAlign: "center", font: "head" });
+	const shown = secondsLeft() > 0;
+	const button = 60;	// 48 high plus space above it
+	const room = Math.max(60, el.height - 44 - button);
+	const side = text ? Math.floor(Math.min(el.width, room)) : 0;
+	const bw = Math.min(el.width, Math.max(200, side));
+	if (text && side >= 120) drawQr(el, text, Math.floor((el.width - side) / 2), 40, side);
+	else if (text) el.text("Open this card to enlarge the QR code", { x: 0, y: 40 + room / 2 - 10, w: el.width, textAlign: "center", color: "muted", font: "small" });
+	const y = text ? 40 + side + 12 : Math.floor((el.height - 48) / 2);
+	el.button(shown ? code : "Code", { x: Math.floor((el.width - bw) / 2), y, w: bw }, toggleReveal);
+}
+
+function hasOwnStatic(s) {
+	return !!(String(s.staticCode || "").trim() || String(s.staticQr || "").trim());
 }
 
 function draw(el, s, full) {
+	if (hasOwnStatic(s)) return ownStatic(el, s, full);
 	if (typeof s.wifiSsid === "string" && s.wifiSsid && typeof s.wifiPassword === "string" && s.wifiPassword) {
-		staticQr(el, s.title, s.wifiSsid, s.wifiPassword);
+		staticQr(el, s.title || s.wifiSsid, wifiText(s.wifiSsid, s.wifiPassword));
 		return;
 	}
 	const e = ids(s);
