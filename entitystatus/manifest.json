@@ -1,0 +1,108 @@
+{
+	"id": "entitystatus",
+	"name": "Entiteitstatus",
+	"version": "1.2.0",
+	"api": 10,
+	"main": "main.js",
+	"description": "Toont één Home Assistant-entiteit als icoon met een kleur die de status volgt, zoals een tegelkaart in Home Assistant. Icoon, kleur en tekst per status zijn per kaart aan te passen met regels.",
+	"author": "Joost van der Kuijp",
+	"tile": {
+		"height": 96
+	},
+	"cardSettings": [
+		{
+			"key": "entity",
+			"label": "Entiteit",
+			"type": "entity",
+			"default": ""
+		},
+		{
+			"key": "title",
+			"label": "Titel (leeg = naam uit Home Assistant)",
+			"type": "text",
+			"default": ""
+		},
+		{
+			"key": "layout",
+			"label": "Indeling",
+			"type": "select",
+			"default": "row",
+			"options": [
+				{
+					"value": "row",
+					"label": "Icoon met naam en status"
+				},
+				{
+					"value": "stack",
+					"label": "Icoon boven, status onder"
+				},
+				{
+					"value": "icon",
+					"label": "Alleen icoon"
+				}
+			]
+		},
+		{
+			"key": "colorMode",
+			"label": "Statuskleur op",
+			"type": "select",
+			"default": "icon",
+			"options": [
+				{
+					"value": "icon",
+					"label": "Icoon"
+				},
+				{
+					"value": "card",
+					"label": "Hele kaart"
+				},
+				{
+					"value": "both",
+					"label": "Icoon en kaart"
+				}
+			]
+		},
+		{
+			"key": "icon",
+			"label": "Vast icoon (bijv. mdi:lightbulb, leeg = automatisch)",
+			"type": "text",
+			"default": ""
+		},
+		{
+			"key": "activeColor",
+			"label": "Kleur actief (aan, open, thuis…)",
+			"type": "color",
+			"default": ""
+		},
+		{
+			"key": "inactiveColor",
+			"label": "Kleur inactief (uit, dicht, weg…)",
+			"type": "color",
+			"default": ""
+		},
+		{
+			"key": "lightColor",
+			"label": "Lampkleur van Home Assistant overnemen",
+			"type": "bool",
+			"default": true
+		},
+		{
+			"key": "warnUnavailable",
+			"label": "Groep oranje als een lid uitgevallen is",
+			"type": "bool",
+			"default": true
+		},
+		{
+			"key": "rules",
+			"label": "Regels: status=icoon,kleur,tekst; … (bijv. on=mdi:fan,teal,Draait; >25=,red,Warm; *=,grey,)",
+			"type": "text",
+			"default": ""
+		},
+		{
+			"key": "blackBackground",
+			"label": "Zwarte achtergrond (als de kaart niet gekleurd wordt)",
+			"type": "bool",
+			"default": false
+		}
+	]
+}
