@@ -17,6 +17,15 @@ and optionally a full screen that opens when the card is tapped.
 | [agenda](agenda) | Upcoming events from one or more Home Assistant calendars (iCloud, Google, CalDAV…), with own calendars and title per card ([setup](docs/agenda-app.md)) |
 | [regenradar](regenradar) | Rain forecast for the next two hours from Buienradar, per 5 minutes, as a graph coloured by how heavy the rain is ([setup](regenradar/README.md)) |
 
+## ReToon repositories
+
+| Repository | What is in it |
+|---|---|
+| [ReToon](https://github.com/ToonSoftwareCollective/ReToon) | The setup app for the original Toon software: installs ReToon on a rooted Toon 2 or Toon 1. Start here. Issues and ideas for ReToon go here too. |
+| [ReToon-images](https://github.com/ToonSoftwareCollective/ReToon-images) | ReToon itself: one release per version with the system images that the setup app installs and the Toon's own updates download, plus the documentation and the source. |
+| **ReToon-apps** (this one) | Apps that run on ReToon and draw their own card on the screen, installed from the Toon's web interface. Also how to write your own app. |
+| [ReToon-esphome](https://github.com/ToonSoftwareCollective/ReToon-esphome) | ESPHome configurations to use with ReToon, such as OpenTherm over WiFi for the boiler. The Toon's web interface makes the configuration that uses them. |
+
 ## Installing an app
 
 In the Toon's web interface, open **Apps**. Under **Available**, press
