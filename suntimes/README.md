@@ -1,0 +1,42 @@
+# SunTimes (ReToon-app)
+
+Zonsopgang en zonsondergang, groot en gecentreerd op de kaart, met daartussen
+de vaste tekst "Zon op / onder" — zoals op de oude geroote Toon. De tijden
+wordt door de app zelf berekend uit de locatie (NOAA-benadering, ongeveer
+±1 minuut nauwkeurig), dus de kaart heeft zelf geen netwerk nodig. Bij polaire
+dag of nacht staat er een –.
+
+Tik op de kaart voor het detailscherm: een wereldkaart met de dag- en
+nachtzone, met daarop een stipje bij de eigen woonplaats, en onderaan de
+tijden en de daglengte.
+
+## De wereldkaart
+
+De kaart komt van de [World Sunlight Map van die.net](https://www.die.net/earth/),
+die hem elke halve uur opnieuw genereert uit NASA-dagbeelden, stadslichten en
+dagelijkse satellietwolken. De app vraagt de kaart pas enkele minuten ná het
+halve uur op en alleen wanneer er een nieuwe is, om de server van die.net
+niet onnodig te belasten. Laadt de kaart niet, dan blijven de tijden gewoon
+werken: die zijn los van de kaart berekend.
+
+## Installeren
+
+Open in de ReToon-webinterface **Apps**, zoek **SunTimes** in de lijst en
+kies **Install**.
+
+## Instellen
+
+1. Open in de ReToon-webinterface **Apps > SunTimes**.
+2. Vul bij **Locatie** een plaats, adres of postcode in, bijvoorbeeld `Putten`
+   of `3881 AA`. De app zoekt de coördinaten op via de PDOK Locatieserver van
+   het Kadaster; vindt die niets (zoals bij een Belgische plaats), dan probeert
+   de app Open-Meteo. Laat je het veld leeg, dan gebruikt de app de breedte- en
+   lengtegraad als die zijn ingevuld, en anders zone Thuis uit Home Assistant.
+3. Maak de kaart op een pagina groter naar wens: de tijden schalen mee.
+
+Vereist ReToon met app-API 7 of hoger (ReToon 1.36 of later); ReToon 1.39 of
+later wordt aanbevolen, omdat oudere versies geen progressieve JPEG's tonen.
+
+## Getest
+
+Getest op een Toon 1 met ReToon 1.106.
