@@ -44,12 +44,12 @@ function hhmm(ms) {
 	return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
 }
 
-// "dag 7:43 uur", of wat er aan de hand is op hoge breedtegraden
+// "Dagduur: 7u34m", of wat er aan de hand is op hoge breedtegraden
 function dagTekst(r) {
-	if (r.polar === "day") return "de zon gaat vandaag niet onder";
-	if (r.polar === "night") return "de zon komt vandaag niet op";
+	if (r.polar === "day") return "Dagduur: 24u of langer";
+	if (r.polar === "night") return "Dagduur: 0u";
 	const min = Math.round((r.set - r.rise) / 60000);
-	return "dag " + Math.floor(min / 60) + ":" + ("0" + min % 60).slice(-2) + " uur";
+	return "Dagduur: " + Math.floor(min / 60) + "u" + ("0" + min % 60).slice(-2) + "m";
 }
 
 // ---- locatie ------------------------------------------------------------------
@@ -162,32 +162,46 @@ function drawTile(el) {
 		return;
 	}
 	const r = sunTimes(new Date(), place.lat, place.lon);
+	const op = r.rise == null ? "–" : hhmm(r.rise), setTxt = r.set == null ? "–" : hhmm(r.set);
+	// één regelhoogte: de tijden naast elkaar, met het vaste tekstje eronder;
+	// anders onder elkaar, met het grootste lettertype dat past
+	if (el.height < 100) {
+		const tf = el.height < 60 ? "head" : "mid";
+		const th = el.height < 60 ? 26 : 40;
+		const y0 = Math.max(0, Math.round((el.height - th - 20) / 2));
+		el.text(op + " – " + setTxt,
+			{ x: 0, y: y0, w: el.width, textAlign: "center", font: tf, color: "text" });
+		el.text("Zon op / onder",
+			{ x: 0, y: y0 + th, w: el.width, textAlign: "center", font: "small", color: "muted" });
+		return;
+	}
 	// de tijden schalen mee met de kaart: een grotere kaart, grotere cijfers
-	const big = el.height >= 240, small = el.height < 110;
-	const tf = big ? "big" : small ? "head" : "mid";
-	const th = big ? 86 : small ? 26 : 40;	// hoogte van één tijdblok
-	const lh = 20;	// hoogte van de vaste regel ertussen
-	const y0 = Math.max(0, Math.round((el.height - (2 * th + lh)) / 2));
-	el.text(r.rise == null ? "–" : hhmm(r.rise),
-		{ x: 0, y: y0, w: el.width, textAlign: "center", font: tf, color: "text" });
+	const big = el.height >= 198, mid = el.height >= 100;
+	const tf = big ? "big" : mid ? "mid" : "head";
+	const th = big ? 86 : 40;	// hoogte van één tijdblok
+	const lh = big ? 26 : 20;	// hoogte van de vaste regel ertussen
+	// bij een flinke kaart staat de dagduur eronder, zodat de ruimte gevuld is
+	const dag = el.height >= 2 * th + lh + 34;
+	const extra = dag ? 26 : 0;
+	const y0 = Math.max(0, Math.round((el.height - (2 * th + lh + extra)) / 2));
+	el.text(op, { x: 0, y: y0, w: el.width, textAlign: "center", font: tf, color: "text" });
 	el.text("Zon op / onder",
-		{ x: 0, y: y0 + th + 1, w: el.width, textAlign: "center", font: "small", color: "muted" });
-	el.text(r.set == null ? "–" : hhmm(r.set),
-		{ x: 0, y: y0 + th + lh + 1, w: el.width, textAlign: "center", font: tf, color: "text" });
+		{ x: 0, y: y0 + th + 1, w: el.width, textAlign: "center", font: big ? "body" : "small", color: "muted" });
+	el.text(setTxt, { x: 0, y: y0 + th + lh + 1, w: el.width, textAlign: "center", font: tf, color: "text" });
+	if (dag) el.text(dagTekst(r),
+		{ x: 0, y: y0 + 2 * th + lh + 3, w: el.width, textAlign: "center", font: "small", color: "muted" });
 }
 
 function drawScreen(el) {
-	// kop: icoon met de appnaam links; de Sluiten-knop tekent ReToon zelf
-	el.icon("mdi:weather-sunset", { x: 0, y: 4, size: "mid", color: "accent" });
-	el.text("SunTimes", { x: 52, y: 12, font: "head", color: "text" });
 	if (!place) {
 		el.text(placeError || "Bezig met laden…",
 			{ x: 24, y: 120, w: el.width - 48, textAlign: "center", font: "body", color: "muted" });
 		return;
 	}
 	const r = sunTimes(new Date(), place.lat, place.lon);
-	// de kaart in eigen verhouding, gecentreerd tussen de kop en de ondertitels
-	const top = 56, onder = 52;
+	// de kaart in eigen verhouding, met boven en onder een marge; de appnaam en
+	// de Sluiten-knop tekent ReToon zelf boven het tekenvlak
+	const top = 8, onder = 56;
 	const availH = el.height - top - onder;
 	let mw = el.width - 24, mh = mw * MAP_ASPECT;
 	if (mh > availH) { mh = availH; mw = mh / MAP_ASPECT; }
@@ -198,13 +212,13 @@ function drawScreen(el) {
 	const p = mapPoint(place.lat, place.lon, mx, my, mw, mh);
 	el.box({ x: p.x - 5, y: p.y - 5, w: 10, h: 10, bg: "background", radius: 5 });
 	el.box({ x: p.x - 3, y: p.y - 3, w: 6, h: 6, bg: "accent", radius: 3 });
-	// tijden en daglengte, plus de bronvermelding met link die die.net vraagt
-	el.text("Zonsopgang " + (r.rise == null ? "–" : hhmm(r.rise)) +
-		"     Zonsondergang " + (r.set == null ? "–" : hhmm(r.set)) + "     " + dagTekst(r),
-		{ x: 0, y: -36, align: "bottom-left", font: "body", color: "text" });
-	el.text("Wereldkaart: die.net World Sunlight Map, https://www.die.net/earth/" +
-		(place.name ? "     Locatie: " + place.name : ""),
-		{ x: 0, y: -14, align: "bottom-left", font: "small", color: "muted" });
+	// onderaan één regel: tijden en dagduur links, bronvermelding rechts
+	// (de link die die.net vraagt)
+	const op = r.rise == null ? "–" : hhmm(r.rise), setTxt = r.set == null ? "–" : hhmm(r.set);
+	el.text("Zonsopgang " + op + "   Zonsondergang " + setTxt + "   " + dagTekst(r),
+		{ x: 12, y: -32, align: "bottom-left", font: "small", color: "text" });
+	el.text("Bron: die.net World Sunlight Map, https://www.die.net/earth",
+		{ x: -12, y: -32, align: "bottom-right", font: "small", color: "muted" });
 }
 
 // ---- start -----------------------------------------------------------------------

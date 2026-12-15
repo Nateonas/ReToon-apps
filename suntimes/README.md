@@ -1,14 +1,16 @@
 # SunTimes (ReToon-app)
 
 Zonsopgang en zonsondergang, groot en gecentreerd op de kaart, met daartussen
-de vaste tekst "Zon op / onder" — zoals op de oude geroote Toon. De tijden
-wordt door de app zelf berekend uit de locatie (NOAA-benadering, ongeveer
-±1 minuut nauwkeurig), dus de kaart heeft zelf geen netwerk nodig. Bij polaire
-dag of nacht staat er een –.
+de vaste tekst "Zon op / onder" — zoals op de oude geroote Toon. Op een kaart
+van één regelhoogte staan de tijden naast elkaar (`8:42 – 16:15`), op een
+flinke kaart komt ook de dagduur erbij. De tijden worden door de app zelf
+berekend uit de locatie (NOAA-benadering, ongeveer ±1 minuut nauwkeurig), dus
+de kaart heeft zelf geen netwerk nodig. Bij polaire dag of nacht staat er
+een –.
 
 Tik op de kaart voor het detailscherm: een wereldkaart met de dag- en
-nachtzone, met daarop een stipje bij de eigen woonplaats, en onderaan de
-tijden en de daglengte.
+nachtzone, met daarop een stipje bij de eigen woonplaats. Onderaan staan
+de tijden en de dagduur links en rechts de bronvermelding.
 
 ## De wereldkaart
 
