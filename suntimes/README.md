@@ -9,7 +9,9 @@ Bij polaire dag of nacht staat er een endash (–).
 
 Tik op de kaart voor het detailscherm: een wereldkaart met de dag- en
 nachtzone, met daarop een stipje bij de eigen woonplaats. Onderaan staan de
-tijden en de dagduur links en rechts de bronvermelding.
+tijden, de dag- en nachtduur en de actuele zonnestand (hoogte van de zon boven
+de horizon, 's nachts negatief). De bronvermelding staat linksonder op de
+kaart zelf.
 
 ## De wereldkaart
 

@@ -44,12 +44,34 @@ function hhmm(ms) {
 	return d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
 }
 
-// "Dagduur: 7u34m", of wat er aan de hand is op hoge breedtegraden
+// "7u33m"
+function duur(ms) {
+	const min = Math.round(ms / 60000);
+	return Math.floor(min / 60) + "u" + ("0" + min % 60).slice(-2) + "m";
+}
+
+// "Dagduur: 7u33m" (op de tegel), of wat er aan de hand is op hoge breedtegraden
 function dagTekst(r) {
 	if (r.polar === "day") return "Dagduur: 24u of langer";
 	if (r.polar === "night") return "Dagduur: 0u";
-	const min = Math.round((r.set - r.rise) / 60000);
-	return "Dagduur: " + Math.floor(min / 60) + "u" + ("0" + min % 60).slice(-2) + "m";
+	return "Dagduur: " + duur(r.set - r.rise);
+}
+
+// actuele zonshoogte in hele graden: positief als de zon op is, negatief
+// 's nachts. Zelfde grootheden als in sunTimes, maar dan doorlopend in de tijd.
+function zonshoogte(now, lat, lon) {
+	const d = now.getTime() / 86400000 + 2440587.5 - 2451545.0;
+	const M = (357.5291 + 0.98560028 * d) % 360 * RAD;
+	const C = (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) * RAD;
+	const lambda = M + C + (102.9372 + 180) * RAD;
+	const decl = Math.asin(Math.sin(lambda) * Math.sin(23.4397 * RAD));
+	// vergelijking van tijd (de correctie op de zonnewende), in uren
+	const eot = -(0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * lambda)) * 24;
+	const uur = now.getUTCHours() + now.getUTCMinutes() / 60 + lon / 15 + eot;
+	const H = (uur - 12) * 15 * RAD;	// uurshoek
+	const alt = Math.asin(Math.sin(lat * RAD) * Math.sin(decl) +
+		Math.cos(lat * RAD) * Math.cos(decl) * Math.cos(H)) / RAD;
+	return Math.round(alt);
 }
 
 // ---- locatie ------------------------------------------------------------------
@@ -221,13 +243,25 @@ function drawScreen(el) {
 	const p = mapPoint(place.lat, place.lon, mx, my, mw, mh);
 	el.box({ x: p.x - 5, y: p.y - 5, w: 10, h: 10, bg: "background", radius: 5 });
 	el.box({ x: p.x - 3, y: p.y - 3, w: 6, h: 6, bg: "accent", radius: 3 });
-	// onderaan één regel: tijden en dagduur links, bronvermelding rechts
-	// (de link die die.net vraagt)
+	// onderaan: labels in body, waarden in head (het enige halvvette
+	// lettertype). De posities zijn geschat van links naar rechts, want de API
+	// meet geen tekst; samen passen ze ruim op de volle schermbreedte.
 	const op = r.rise == null ? "–" : hhmm(r.rise), setTxt = r.set == null ? "–" : hhmm(r.set);
-	el.text("Zonsopgang " + op + "   Zonsondergang " + setTxt + "   " + dagTekst(r),
-		{ x: 12, y: -32, align: "bottom-left", font: "small", color: "text" });
-	el.text("Bron: die.net World Sunlight Map, https://www.die.net/earth",
-		{ x: -12, y: -32, align: "bottom-right", font: "small", color: "muted" });
+	const dag = r.polar === "day" ? "24u+" : r.polar === "night" ? "0u" : duur(r.set - r.rise);
+	const nacht = r.polar === "day" ? "0u" : r.polar === "night" ? "24u+" : duur(86400000 - (r.set - r.rise));
+	const delen = [["Zonsopgang ", op], ["Zonsondergang ", setTxt], ["Dag ", dag],
+		["Nacht ", nacht], ["Zonnestand ", zonshoogte(new Date(), place.lat, place.lon) + "°"]];
+	const lb = 19 * 0.52, vl = 22 * 0.52;	// geschatte pixels per teken
+	let x = 12;
+	for (const [label, waarde] of delen) {
+		el.text(label, { x, y: -33, align: "bottom-left", font: "body", color: "muted" });
+		el.text(waarde, { x: x + label.length * lb, y: -35, align: "bottom-left", font: "head", color: "text" });
+		x += label.length * lb + waarde.length * vl + 3 * lb;
+	}
+	// de bronvermelding past niet meer in de onderregel: op de kaart zelf,
+	// linksonder op een halfdoorzichtig strookje (de link staat in de README)
+	el.box({ x: mx, y: my + mh - 24, w: 280, h: 24, bg: "background", opacity: 0.5 });
+	el.text("Bron: die.net World Sunlight Map", { x: mx + 8, y: my + mh - 22, font: "small", color: "text" });
 }
 
 // ---- start -----------------------------------------------------------------------
