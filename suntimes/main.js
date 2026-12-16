@@ -136,12 +136,15 @@ function load() {
 const MAP_URL = "https://static.die.net/earth/mercator/1024.jpg";
 const MAP_ASPECT = 887 / 1600;
 
-// De server ververst de kaart elk half uur; de URL verandert daarom pas enkele
-// minuten ná het halve uur (op :03 en :33), zodat die.net niet precies op het
-// halve uur door alle apps wordt geraakt. De Toon bewaart een afbeelding per
-// URL en grootte, dus een onveranderde URL kost geen nieuwe ophaling.
+// De server ververst de kaart elk half uur; de URL verandert daarom pas een
+// paar minuten ná het halve uur: vaste 2 minuten plus een willekeurig aantal
+// seconden (0-60) dat per Toon anders is, zodat niet alle Toons op hetzelfde
+// moment binnenkomen. De Toon bewaart een afbeelding per URL en grootte, dus
+// een onveranderde URL kost geen nieuwe ophaling.
+const LATER = 120 + Math.floor(Math.random() * 60);	// seconden na het halve uur
+
 function mapUrl() {
-	return MAP_URL + "?suntimes=" + Math.floor((Date.now() - 3 * 60 * 1000) / 1800000);
+	return MAP_URL + "?suntimes=" + Math.floor((Date.now() - LATER * 1000) / 1800000);
 }
 
 // punt op de kaart voor een breedte/lengtegraad, in het vak { x, y, w, h }
@@ -155,6 +158,11 @@ function mapPoint(lat, lon, x, y, w, h) {
 }
 
 // ---- tekenen --------------------------------------------------------------------
+// Geschatte breedte van vijf tekens tijd ("16:16") per lettertype: de API
+// kent geen tekstmeting, en een te brede tijd loopt uiteen over twee regels
+// (op hoge smalle kaarten). Liever iets te klein dan over de rand.
+const BREEDTES = { big: 245, mid: 105, head: 68, body: 59, small: 50 };
+
 function drawTile(el) {
 	if (!place) {
 		el.text(placeError ? "Locatie niet gevonden" : "Bezig met laden…",
@@ -163,33 +171,34 @@ function drawTile(el) {
 	}
 	const r = sunTimes(new Date(), place.lat, place.lon);
 	const op = r.rise == null ? "–" : hhmm(r.rise), setTxt = r.set == null ? "–" : hhmm(r.set);
+	const w = el.width, h = el.height;
 	// één regelhoogte: de tijden naast elkaar, met het vaste tekstje eronder;
-	// anders onder elkaar, met het grootste lettertype dat past
-	if (el.height < 100) {
-		const tf = el.height < 60 ? "head" : "mid";
-		const th = el.height < 60 ? 26 : 40;
-		const y0 = Math.max(0, Math.round((el.height - th - 20) / 2));
+	// anders onder elkaar, met het grootste lettertype dat in hoogte én breedte past
+	if (h < 100) {
+		// "8:43 – 16:16" is 12 tekens, ruim 2 keer een tijd van 5 tekens
+		const tf = ["mid", "head", "body", "small"].find(f => 2.4 * BREEDTES[f] <= w - 12) || "small";
+		const th = { mid: 40, head: 26, body: 23, small: 19 }[tf];
+		const y0 = Math.max(0, Math.round((h - th - 20) / 2));
 		el.text(op + " – " + setTxt,
-			{ x: 0, y: y0, w: el.width, textAlign: "center", font: tf, color: "text" });
+			{ x: 0, y: y0, w, textAlign: "center", font: tf, color: "text" });
 		el.text("Zon op / onder",
-			{ x: 0, y: y0 + th, w: el.width, textAlign: "center", font: "small", color: "muted" });
+			{ x: 0, y: y0 + th, w, textAlign: "center", font: "small", color: "muted" });
 		return;
 	}
 	// de tijden schalen mee met de kaart: een grotere kaart, grotere cijfers
-	const big = el.height >= 198, mid = el.height >= 100;
-	const tf = big ? "big" : mid ? "mid" : "head";
-	const th = big ? 86 : 40;	// hoogte van één tijdblok
-	const lh = big ? 26 : 20;	// hoogte van de vaste regel ertussen
+	const tf = h >= 198 && w >= BREEDTES.big + 12 ? "big" : w >= BREEDTES.mid + 12 ? "mid" : "head";
+	const th = tf === "big" ? 86 : tf === "mid" ? 40 : 26;	// hoogte van één tijdblok
+	const lh = tf === "big" ? 26 : 20;	// hoogte van de vaste regel ertussen
 	// bij een flinke kaart staat de dagduur eronder, zodat de ruimte gevuld is
-	const dag = el.height >= 2 * th + lh + 34;
+	const dag = w >= 130 && h >= 2 * th + lh + 34;
 	const extra = dag ? 26 : 0;
-	const y0 = Math.max(0, Math.round((el.height - (2 * th + lh + extra)) / 2));
-	el.text(op, { x: 0, y: y0, w: el.width, textAlign: "center", font: tf, color: "text" });
+	const y0 = Math.max(0, Math.round((h - (2 * th + lh + extra)) / 2));
+	el.text(op, { x: 0, y: y0, w, textAlign: "center", font: tf, color: "text" });
 	el.text("Zon op / onder",
-		{ x: 0, y: y0 + th + 1, w: el.width, textAlign: "center", font: big ? "body" : "small", color: "muted" });
-	el.text(setTxt, { x: 0, y: y0 + th + lh + 1, w: el.width, textAlign: "center", font: tf, color: "text" });
+		{ x: 0, y: y0 + th + 1, w, textAlign: "center", font: tf === "big" ? "body" : "small", color: "muted" });
+	el.text(setTxt, { x: 0, y: y0 + th + lh + 1, w, textAlign: "center", font: tf, color: "text" });
 	if (dag) el.text(dagTekst(r),
-		{ x: 0, y: y0 + 2 * th + lh + 3, w: el.width, textAlign: "center", font: "small", color: "muted" });
+		{ x: 0, y: y0 + 2 * th + lh + 3, w, textAlign: "center", font: "small", color: "muted" });
 }
 
 function drawScreen(el) {

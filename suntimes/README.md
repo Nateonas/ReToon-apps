@@ -1,25 +1,24 @@
 # SunTimes (ReToon-app)
 
-Zonsopgang en zonsondergang, groot en gecentreerd op de kaart, met daartussen
-de vaste tekst "Zon op / onder" — zoals op de oude geroote Toon. Op een kaart
-van één regelhoogte staan de tijden naast elkaar (`8:42 – 16:15`), op een
-flinke kaart komt ook de dagduur erbij. De tijden worden door de app zelf
-berekend uit de locatie (NOAA-benadering, ongeveer ±1 minuut nauwkeurig), dus
-de kaart heeft zelf geen netwerk nodig. Bij polaire dag of nacht staat er
-een –.
+Zonsopgang en zonsondergang gecentreerd op de kaart, met daartussen de vaste
+tekst "Zon op / onder". Op een kaart van één regelhoogte staan de tijden
+naast elkaar (`8:42 – 16:15`), op een flinke kaart komt ook de dagduur erbij.
+De tijden worden door de app zelf berekend uit de locatie (NOAA-benadering,
+ongeveer ±1 minuut nauwkeurig), dus de kaart heeft zelf geen netwerk nodig.
+Bij polaire dag of nacht staat er een endash (–).
 
 Tik op de kaart voor het detailscherm: een wereldkaart met de dag- en
-nachtzone, met daarop een stipje bij de eigen woonplaats. Onderaan staan
-de tijden en de dagduur links en rechts de bronvermelding.
+nachtzone, met daarop een stipje bij de eigen woonplaats. Onderaan staan de
+tijden en de dagduur links en rechts de bronvermelding.
 
 ## De wereldkaart
 
 De kaart komt van de [World Sunlight Map van die.net](https://www.die.net/earth/),
-die hem elke halve uur opnieuw genereert uit NASA-dagbeelden, stadslichten en
-dagelijkse satellietwolken. De app vraagt de kaart pas enkele minuten ná het
-halve uur op en alleen wanneer er een nieuwe is, om de server van die.net
-niet onnodig te belasten. Laadt de kaart niet, dan blijven de tijden gewoon
-werken: die zijn los van de kaart berekend.
+die hem elk half uur opnieuw genereert uit NASA-dagbeelden, stadslichten en
+het dagelijkse satellietbeeld van het wolkendek. Op verzoek van die.net wordt
+de kaart enkele minuten ná het halve uur opgehaald om de serverbelasting te
+minimaliseren. Als de kaart niet geladen kan worden, dan blijven de tijden
+gewoon werken: die zijn los van de kaart berekend.
 
 ## Installeren
 
@@ -34,6 +33,7 @@ kies **Install**.
    het Kadaster; vindt die niets (zoals bij een Belgische plaats), dan probeert
    de app Open-Meteo. Laat je het veld leeg, dan gebruikt de app de breedte- en
    lengtegraad als die zijn ingevuld, en anders zone Thuis uit Home Assistant.
+   Functionaliteit is hetzelfde als bij Regenradar, met dank aan j0o5t.
 3. Maak de kaart op een pagina groter naar wens: de tijden schalen mee.
 
 Vereist ReToon met app-API 7 of hoger (ReToon 1.36 of later); ReToon 1.39 of
