@@ -153,8 +153,8 @@ function load() {
 
 // ---- wereldkaart ---------------------------------------------------------------
 // De kaart van die.net wijkt op twee punten af van een standaard wereldkaart:
-// hij staat circa 11 graden gedraaid (de linkerrand ligt op 169°W, niet op
-// 180°W), en verticaal gelden de verhoudingen van een mercatorprojectie met de
+// hij staat circa 10,5 graden gedraaid (de linkerrand ligt op 169,5°W, niet
+// op 180°W), en verticaal gelden de verhoudingen van een mercatorprojectie met de
 // randen op ±75°, terwijl het beeld zelf in de hoogte is samengeperst tot
 // 887:1600. Beide eigenschappen zijn niet uit de documentatie af te leiden maar
 // uit de kaart zelf gekalibreerd: het dag/nacht-patroon en de woestijnen op de
@@ -162,7 +162,7 @@ function load() {
 // op Groningen die beide tot op een paar pixels uitkomen.
 const MAP_URL = "https://static.die.net/earth/mercator/1024.jpg";
 const MAP_ASPECT = 887 / 1600;	// verhouding van het beeld zelf
-const MAP_LINKS = -169;		// lengtegraad op de linkerrand van de kaart
+const MAP_LINKS = -169.5;	// lengtegraad op de linkerrand van de kaart
 
 // De server ververst de kaart elk half uur; de URL verandert daarom pas een
 // paar minuten ná het halve uur: vaste 2 minuten plus een willekeurig aantal
@@ -176,7 +176,7 @@ function mapUrl() {
 }
 
 // punt op de kaart voor een breedte/lengtegraad, in het vak { x, y, w, h }:
-// horizontaal gelijkmatig vanaf de rand op 169°W, verticaal volgens de
+// horizontaal gelijkmatig vanaf de rand op 169,5°W, verticaal volgens de
 // mercatorprojectie tussen de kaartranden op ±75°; buiten dat bereik geklemd,
 // zodat het stipje op de kaart blijft
 function mapPoint(lat, lon, x, y, w, h) {
