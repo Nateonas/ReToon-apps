@@ -284,19 +284,13 @@ retoon.watch(["zone.home"], () => {
 retoon.onSettings(() => load());
 
 // Alleen hertekenen als er iets zichtbaars verandert: enkele minuten na elk
-// halve uur wisselt de kaart-URL (de Toon haalt dan de nieuwe afbeelding op)
-// en rond middernacht springen de tijden naar de nieuwe dag. Daartussen is
-// hertekenen zinloos; na elke beurt wordt de volgende opnieuw ingepland.
-function volgendeBeurt() {
-	const wissel = (Math.floor((Date.now() - LATER * 1000) / 1800000) + 1) * 1800000 + LATER * 1000;
-	const n = new Date();
-	const middernacht = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).getTime();
-	return Math.min(wissel, middernacht);
-}
-
+// halve uur wisselt de kaart-URL (de Toon haalt dan de nieuwe afbeelding op).
+// Een aparte beurt om middernacht voor de tijden van de nieuwe dag is niet
+// nodig: de eerstvolgende wissel daar valt al op 0:02-0:03 en tekent die
+// meteen mee. Na elke beurt wordt de volgende opnieuw ingepland.
 (function herteken() {
-	const wacht = Math.max(1000, volgendeBeurt() - Date.now());
-	setTimeout(() => { retoon.update(); herteken(); }, wacht);
+	const wissel = (Math.floor((Date.now() - LATER * 1000) / 1800000) + 1) * 1800000 + LATER * 1000;
+	setTimeout(() => { retoon.update(); herteken(); }, Math.max(1000, wissel - Date.now()));
 })();
 
 load();
