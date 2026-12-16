@@ -243,25 +243,22 @@ function drawScreen(el) {
 	const p = mapPoint(place.lat, place.lon, mx, my, mw, mh);
 	el.box({ x: p.x - 5, y: p.y - 5, w: 10, h: 10, bg: "background", radius: 5 });
 	el.box({ x: p.x - 3, y: p.y - 3, w: 6, h: 6, bg: "accent", radius: 3 });
-	// onderaan: labels in body, waarden in head (het enige halvvette
-	// lettertype). De posities zijn geschat van links naar rechts, want de API
-	// meet geen tekst; samen passen ze ruim op de volle schermbreedte.
+	// onderaan één gecentreerde regel, in één keer getekend: eenvoudige, snelle
+	// code boven typografie, want de API meet geen tekst en kent geen vet midden
+	// in een regel. De zonnestand wordt bepaald bij het tekenen, dus bij het
+	// openen van het scherm; tussentijds verversen is niet nodig.
 	const op = r.rise == null ? "–" : hhmm(r.rise), setTxt = r.set == null ? "–" : hhmm(r.set);
 	const dag = r.polar === "day" ? "24u+" : r.polar === "night" ? "0u" : duur(r.set - r.rise);
 	const nacht = r.polar === "day" ? "0u" : r.polar === "night" ? "24u+" : duur(86400000 - (r.set - r.rise));
-	const delen = [["Zonsopgang ", op], ["Zonsondergang ", setTxt], ["Dag ", dag],
-		["Nacht ", nacht], ["Zonnestand ", zonshoogte(new Date(), place.lat, place.lon) + "°"]];
-	const lb = 19 * 0.52, vl = 22 * 0.52;	// geschatte pixels per teken
-	let x = 12;
-	for (const [label, waarde] of delen) {
-		el.text(label, { x, y: -33, align: "bottom-left", font: "body", color: "muted" });
-		el.text(waarde, { x: x + label.length * lb, y: -35, align: "bottom-left", font: "head", color: "text" });
-		x += label.length * lb + waarde.length * vl + 3 * lb;
-	}
-	// de bronvermelding past niet meer in de onderregel: op de kaart zelf,
-	// linksonder op een halfdoorzichtig strookje (de link staat in de README)
-	el.box({ x: mx, y: my + mh - 24, w: 280, h: 24, bg: "background", opacity: 0.5 });
-	el.text("Bron: die.net World Sunlight Map", { x: mx + 8, y: my + mh - 22, font: "small", color: "text" });
+	el.text("Zonsopgang " + op + "   Zonsondergang " + setTxt + "   Dag " + dag +
+		"   Nacht " + nacht + "   Zonnestand " + zonshoogte(new Date(), place.lat, place.lon) + "°",
+		{ x: 0, y: -34, align: "bottom-mid", font: "body", color: "text" });
+	// bronvermelding met link op de kaart zelf, linksonder op een halfdoorzichtig
+	// strookje: de onderregel is te vol (de richtlijn van die.net vraagt de link;
+	// die staat ook in de README)
+	el.box({ x: mx, y: my + mh - 24, w: 512, h: 24, bg: "background", opacity: 0.5 });
+	el.text("Bron: die.net World Sunlight Map, https://www.die.net/earth",
+		{ x: mx + 8, y: my + mh - 22, font: "small", color: "text" });
 }
 
 // ---- start -----------------------------------------------------------------------
