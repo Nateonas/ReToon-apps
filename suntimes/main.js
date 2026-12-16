@@ -152,13 +152,17 @@ function load() {
 }
 
 // ---- wereldkaart ---------------------------------------------------------------
-// De kaart van die.net is mercator en beslaat ±70° breedtegraad: verhouding
-// 887:1600, wat voor een ware mercator neerkomt op
-// ln(tan(45° + 35°)) / π ≈ 0,554. Gemeten in beide schermafbeeldingen van de
-// Toon (991 × 549 en 853 × 474 px); de eerdere aanname ±75° was te hoog, en
-// zette de Toon ertoe de afbeelding met lege banden in een te hoog vak te tonen.
+// De kaart van die.net wijkt op twee punten af van een standaard wereldkaart:
+// hij staat circa 11 graden gedraaid (de linkerrand ligt op 169°W, niet op
+// 180°W), en verticaal gelden de verhoudingen van een mercatorprojectie met de
+// randen op ±75°, terwijl het beeld zelf in de hoogte is samengeperst tot
+// 887:1600. Beide eigenschappen zijn niet uit de documentatie af te leiden maar
+// uit de kaart zelf gekalibreerd: het dag/nacht-patroon en de woestijnen op de
+// schermafbeeldingen van de Toon, plus twee onafhankelijke referentiestipjes
+// op Groningen die beide tot op een paar pixels uitkomen.
 const MAP_URL = "https://static.die.net/earth/mercator/1024.jpg";
-const MAP_ASPECT = 887 / 1600;
+const MAP_ASPECT = 887 / 1600;	// verhouding van het beeld zelf
+const MAP_LINKS = -169;		// lengtegraad op de linkerrand van de kaart
 
 // De server ververst de kaart elk half uur; de URL verandert daarom pas een
 // paar minuten ná het halve uur: vaste 2 minuten plus een willekeurig aantal
@@ -172,14 +176,14 @@ function mapUrl() {
 }
 
 // punt op de kaart voor een breedte/lengtegraad, in het vak { x, y, w, h }:
-// horizontaal gelijkmatig over de lengtegraden, verticaal volgens de
-// mercatorprojectie tussen de kaartranden op ±70°; verder naar de pool geklemd
-// op een graad binnen de rand, zodat het stipje op de kaart blijft
+// horizontaal gelijkmatig vanaf de rand op 169°W, verticaal volgens de
+// mercatorprojectie tussen de kaartranden op ±75°; buiten dat bereik geklemd,
+// zodat het stipje op de kaart blijft
 function mapPoint(lat, lon, x, y, w, h) {
-	const yMax = Math.PI * MAP_ASPECT;	// mercatorwaarde op de boven- en onderrand
-	const vy = Math.log(Math.tan(Math.PI / 4 + Math.max(-69, Math.min(69, lat)) * RAD / 2));
+	const yMax = Math.log(Math.tan(Math.PI / 4 + 75 * RAD / 2));
+	const vy = Math.log(Math.tan(Math.PI / 4 + Math.max(-74, Math.min(74, lat)) * RAD / 2));
 	return {
-		x: x + (lon + 180) / 360 * w,
+		x: x + Math.max(0, Math.min(w, (lon - MAP_LINKS) / 360 * w)),
 		y: y + (yMax - vy) / (2 * yMax) * h,
 	};
 }
