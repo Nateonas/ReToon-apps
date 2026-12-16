@@ -152,13 +152,13 @@ function load() {
 }
 
 // ---- wereldkaart ---------------------------------------------------------------
-// De kaart van die.net is mercator, gemaakt door xplanet: die tekent tot 80°
-// breedtegraad (standaard in de broncode), waarna 15 graden bij elke pool weg-
-// geknipt worden (hoe.html van die.net). De kaart beslaat dus ±75°, verhouding
-// 150:360 ≈ 0,645 (1600 × 1033 px).
+// De kaart van die.net is mercator en beslaat ±70° breedtegraad: verhouding
+// 887:1600, wat voor een ware mercator neerkomt op
+// ln(tan(45° + 35°)) / π ≈ 0,554. Gemeten in beide schermafbeeldingen van de
+// Toon (991 × 549 en 853 × 474 px); de eerdere aanname ±75° was te hoog, en
+// zette de Toon ertoe de afbeelding met lege banden in een te hoog vak te tonen.
 const MAP_URL = "https://static.die.net/earth/mercator/1024.jpg";
-const MAP_GRENZ = 75;	// breedtegraad op de boven- en onderrand van de kaart
-const MAP_ASPECT = Math.log(Math.tan(Math.PI / 4 + MAP_GRENZ * RAD / 2)) / Math.PI;
+const MAP_ASPECT = 887 / 1600;
 
 // De server ververst de kaart elk half uur; de URL verandert daarom pas een
 // paar minuten ná het halve uur: vaste 2 minuten plus een willekeurig aantal
@@ -173,10 +173,11 @@ function mapUrl() {
 
 // punt op de kaart voor een breedte/lengtegraad, in het vak { x, y, w, h }:
 // horizontaal gelijkmatig over de lengtegraden, verticaal volgens de
-// mercatorprojectie tussen de kaartranden op ±MAP_GRENZ
+// mercatorprojectie tussen de kaartranden op ±70°; verder naar de pool geklemd
+// op een graad binnen de rand, zodat het stipje op de kaart blijft
 function mapPoint(lat, lon, x, y, w, h) {
-	const yMax = Math.log(Math.tan(Math.PI / 4 + MAP_GRENZ * RAD / 2));
-	const vy = Math.log(Math.tan(Math.PI / 4 + Math.max(-MAP_GRENZ + 1, Math.min(MAP_GRENZ - 1, lat)) * RAD / 2));
+	const yMax = Math.PI * MAP_ASPECT;	// mercatorwaarde op de boven- en onderrand
+	const vy = Math.log(Math.tan(Math.PI / 4 + Math.max(-69, Math.min(69, lat)) * RAD / 2));
 	return {
 		x: x + (lon + 180) / 360 * w,
 		y: y + (yMax - vy) / (2 * yMax) * h,
