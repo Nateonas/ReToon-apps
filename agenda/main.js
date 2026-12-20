@@ -21,6 +21,11 @@ let retry = null;
 let wanted = new Set();	// calendar ids asked for by the cards, besides those under Apps
 let pending = null;	// timer for a load because a card asked for a new calendar
 
+// effective days ahead: follows the harvest, so that a refresh yields about the
+// number of events set as target; 0 = the days setting, or the feature switched
+// off with target 0
+let daysUsed = 0;
+
 // ---- settings
 
 function cardOf(card) {
@@ -117,21 +122,33 @@ async function load() {
 	rows(S().calendars).forEach(c => wanted.add(c.entity));
 	const ids = Array.from(wanted);
 	if (!ids.length) { byCal = {}; error = ""; retoon.update(); return; }
+	const instel = Math.max(1, Math.min(31, Number(S().days) || 7));
+	const target = Math.max(0, Math.min(1000, Number(S().target) || 0));
+	const days = daysUsed || instel;	// the first refresh always uses the days setting
 	const from = dayStart(new Date());
-	const days = Math.max(1, Math.min(31, Number(S().days) || 7));
 	const to = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
 	try {
 		const r = await retoon.call("calendar.get_events",
 			{ entity_id: ids, start_date_time: isoLocal(from), end_date_time: isoLocal(to) }, { response: true });
 		const map = {};
+		let total = 0;
 		ids.forEach(id => {
 			map[id] = ((r && r[id] && r[id].events) || []).map(ev => {
 				const s = parse(ev.start), e = parse(ev.end || ev.start);
 				if (!isFinite(s.date.getTime())) return null;
 				return { start: s.date, end: isFinite(e.date.getTime()) ? e.date : s.date, allDay: s.allDay,
 					summary: String(ev.summary || "(geen titel)"), location: String(ev.location || "") };
-			}).filter(e => e);
+			})
+			// events that are over already are dead weight in memory
+			.filter(e => e && e.end > new Date());
+			total += map[id].length;
 		});
+		// the window for the next refresh follows the harvest: proportional to the
+		// previous one, so that it yields about target events; the density is still
+		// unknown at the first refresh, so that one simply uses the days setting.
+		// target 0 switches the feature off: always the full days window
+		if (!target) daysUsed = 0;
+		else if (total) daysUsed = Math.max(1, Math.min(31, Math.round(target * days / total)));
 		byCal = map;
 		error = "";
 	} catch (e) {
@@ -220,6 +237,7 @@ function schedule() {
 retoon.onSettings(() => {
 	// start over: the cards add their calendars again when they are drawn
 	wanted = new Set();
+	daysUsed = 0;	// start over with the full window of the new setting
 	schedule();
 	load();
 });

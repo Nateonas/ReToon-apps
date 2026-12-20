@@ -1,10 +1,10 @@
 {
 	"id": "agenda",
 	"name": "Agenda",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"api": 10,
 	"main": "main.js",
-	"description": "Shows upcoming events from one or more Home Assistant calendars (Google, iCloud, CalDAV, local, ...). The card shows the next events; tap it for the coming days. Pick the calendars below and optionally give each a colour. Each card can show its own calendars and title, for example one card per family member.",
+	"description": "Shows upcoming events from one or more Home Assistant calendars (Google, iCloud, CalDAV, local, ...). The card shows the next events; tap it for the coming days. Pick the calendars below and optionally give each a colour. Each card can show its own calendars and title, for example one card per family member. More calendars and/or more days ahead means more events to retrieve per refresh. Limited by Target #events to retrieve.",
 	"author": "Anton Timmers",
 	"tile": {
 		"height": 150
@@ -23,7 +23,7 @@
 			"key": "calendars",
 			"label": "Calendars",
 			"type": "entities",
-			"max": 6,
+			"max": 12,
 			"addLabel": "Add a calendar",
 			"fields": [
 				{
@@ -46,6 +46,12 @@
 			"default": 7
 		},
 		{
+			"key": "target",
+			"label": "Target #events to retrieve (0 = off; overrides days ahead)",
+			"type": "number",
+			"default": 100
+		},
+		{
 			"key": "refresh",
 			"label": "Refresh every (minutes)",
 			"type": "number",
@@ -63,7 +69,7 @@
 			"key": "cardCalendars",
 			"label": "Calendars on this card (empty: the calendars under Apps)",
 			"type": "entities",
-			"max": 6,
+			"max": 12,
 			"addLabel": "Add a calendar",
 			"fields": [
 				{
