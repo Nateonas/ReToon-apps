@@ -75,80 +75,38 @@ function zonshoogte(now, lat, lon) {
 }
 
 // ---- locatie ------------------------------------------------------------------
-// Zoals bij Regenradar: de ingevulde locatie (plaats, adres of postcode) via
-// PDOK of Open-Meteo, anders de coördinaten, anders zone Thuis uit Home Assistant.
-let place = null;		// { lat, lon, name }: de gevonden locatie
+// De kaartinstelling (niveau 17): een punt op de kaart onder Apps, of leeg om
+// Thuis uit Home Assistant te volgen — dan leest de app zone.home en watcht
+// hij die. De losse coördinaten gaan boven de kaart, de kaart boven Thuis.
+let place = null;	// { lat, lon, name }
 let placeError = "";
-let geocodedFor = "";	// de query waar place bij hoort
 
-async function geocode(q) {
-	// PDOK Locatieserver (Kadaster): Nederlandse plaatsen, adressen, postcodes
-	try {
-		const r = await retoon.fetch("https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=1" +
-			"&fl=weergavenaam,centroide_ll&q=" + encodeURIComponent(q), { timeout: 15 });
-		if (r.status === 200) {
-			const doc = JSON.parse(r.text).response.docs[0];
-			const m = doc && /POINT\s*\(\s*([-\d.]+)\s+([-\d.]+)\s*\)/.exec(doc.centroide_ll);
-			if (m) return { lat: +m[2], lon: +m[1], name: doc.weergavenaam };
-		}
-	} catch (e) { retoon.log("PDOK: " + e.message); }
-	// Open-Meteo: plaatsnamen, ook in België
-	try {
-		const r = await retoon.fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=nl&name=" +
-			encodeURIComponent(q), { timeout: 15 });
-		if (r.status === 200) {
-			const g = (JSON.parse(r.text).results || [])[0];
-			if (g) return { lat: g.latitude, lon: g.longitude, name: g.name + (g.admin1 ? ", " + g.admin1 : "") };
-		}
-	} catch (e) { retoon.log("Open-Meteo: " + e.message); }
-	return null;
-}
-
-async function findPlace() {
+function findPlace() {
 	const s = S();
-	const q = String(s.location || "").trim();
-	if (q) {
-		if (!place || geocodedFor !== q) {
-			const g = await geocode(q);
-			if (!g) {
-				place = null;
-				placeError = "Locatie \"" + q + "\" niet gevonden; controleer de spelling onder Apps";
-				return;
-			}
-			place = g;
-			geocodedFor = q;
-		}
-		placeError = "";
-		return;
-	}
 	if (+s.latitude && +s.longitude) {
 		place = { lat: +s.latitude, lon: +s.longitude, name: "" };
 		placeError = "";
 		return;
 	}
+	const l = s.location;
+	if (l && typeof l === "object" && +l.lat && +l.lon) {
+		place = { lat: +l.lat, lon: +l.lon, name: "" };
+		placeError = "";
+		return;
+	}
 	const a = (retoon.state("zone.home") || {}).attributes;
-	if (a && isFinite(+a.latitude) && isFinite(+a.longitude) && +a.latitude && +a.longitude) {
+	if (a && +a.latitude && +a.longitude) {
 		place = { lat: +a.latitude, lon: +a.longitude, name: "" };
 		placeError = "";
 		return;
 	}
 	place = null;
-	placeError = "Vul een locatie in onder Apps, of geef Thuis een locatie in Home Assistant";
+	placeError = "Kies een plek op de kaart onder Apps, of geef Thuis een locatie in Home Assistant";
 }
 
-// Eén opzoeking tegelijk: komt er een aanroep binnen terwijl er al een loopt
-// (start, gewijzigde instelling, zone Thuis), dan volgt er daarna één nieuwe
-// in plaats van een tweede, parallelle opzoeking.
-let loading = false, again = false;
-
 function load() {
-	if (loading) { again = true; return; }
-	loading = true;
-	findPlace().catch(e => retoon.log("locatie: " + e.message)).then(() => {
-		loading = false;
-		retoon.update();
-		if (again) { again = false; load(); }
-	});
+	findPlace();
+	retoon.update();
 }
 
 // ---- wereldkaart ---------------------------------------------------------------
@@ -197,9 +155,8 @@ const HOOGTES = { big: 86, mid: 40, head: 26, body: 23, small: 19 };
 
 function drawTile(el) {
 	if (!place) {
-		// niets ingevuld is iets anders dan iets dat niet gevonden werd
-		const geen = !String(S().location || "").trim() && !(+S().latitude && +S().longitude);
-		el.text(geen ? "Stel een locatie in" : "Locatie niet gevonden",
+		// zonder bruikbare locatie helpt een hint meer dan een foutmelding
+		el.text(placeError ? "Stel een locatie in" : "Bezig met laden…",
 			{ x: 12, y: el.height / 2 - 12, w: el.width - 24, textAlign: "center", font: "body", color: "muted" });
 		return;
 	}
@@ -290,10 +247,10 @@ retoon.tile(drawTile);
 retoon.screen(drawScreen);
 
 // zone Thuis volgen: de locatie kan later binnenkomen (HA-verbinding); alleen
-// van belang als er geen eigen locatie of coördinaten zijn ingevuld
+// van belang als de kaart leeg is en er geen coördinaten zijn ingevuld
 retoon.watch(["zone.home"], () => {
 	const s = S();
-	if (!String(s.location || "").trim() && !(+s.latitude && +s.longitude)) load();
+	if (!(+s.latitude && +s.longitude) && !(s.location && typeof s.location === "object")) load();
 });
 
 retoon.onSettings(() => load());

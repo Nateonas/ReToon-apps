@@ -30,16 +30,14 @@ kies **Install**.
 ## Instellen
 
 1. Open in de ReToon-webinterface **Apps > SunTimes**.
-2. Vul bij **Locatie** een plaats, adres of postcode in, bijvoorbeeld `Putten`
-   of `3881 AA`. De app zoekt de coördinaten op via de PDOK Locatieserver van
-   het Kadaster; vindt die niets (zoals bij een Belgische plaats), dan probeert
-   de app Open-Meteo. Laat je het veld leeg, dan gebruikt de app de breedte- en
-   lengtegraad als die zijn ingevuld, en anders zone Thuis uit Home Assistant.
-   Functionaliteit is hetzelfde als bij Regenradar, met dank aan j0o5t.
+2. Kies bij **Locatie** een punt op de kaart; de standaard is Thuis uit Home
+   Assistant. Laat je de kaart leeg, dan volgt de app Thuis. Wil je liever
+   exacte coördinaten, vul dan de breedte- en lengtegraad in — die gaan boven
+   de kaart.
 3. Maak de kaart op een pagina groter naar wens: de tijden schalen mee.
 
-Vereist ReToon met app-API 7 of hoger (ReToon 1.36 of later); ReToon 1.39 of
-later wordt aanbevolen, omdat oudere versies geen progressieve JPEG's tonen.
+Vereist ReToon met app-API 17 of hoger (ReToon 1.98 of later), voor de
+kaartinstelling voor de locatie.
 
 ## Getest
 
