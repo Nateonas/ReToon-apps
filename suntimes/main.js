@@ -193,10 +193,13 @@ function mapPoint(lat, lon, x, y, w, h) {
 // kent geen tekstmeting, en een te brede tijd loopt uiteen over twee regels
 // (op hoge smalle kaarten). Liever iets te klein dan over de rand.
 const BREEDTES = { big: 245, mid: 105, head: 68, body: 59, small: 50 };
+const HOOGTES = { big: 86, mid: 40, head: 26, body: 23, small: 19 };
 
 function drawTile(el) {
 	if (!place) {
-		el.text(placeError ? "Locatie niet gevonden" : "Bezig met laden…",
+		// niets ingevuld is iets anders dan iets dat niet gevonden werd
+		const geen = !String(S().location || "").trim() && !(+S().latitude && +S().longitude);
+		el.text(geen ? "Stel een locatie in" : "Locatie niet gevonden",
 			{ x: 12, y: el.height / 2 - 12, w: el.width - 24, textAlign: "center", font: "body", color: "muted" });
 		return;
 	}
@@ -206,27 +209,39 @@ function drawTile(el) {
 	// één regelhoogte: de tijden naast elkaar, met het vaste tekstje eronder;
 	// anders onder elkaar, met het grootste lettertype dat in hoogte én breedte past
 	if (h < 100) {
-		// "8:43 – 16:16" is 12 tekens, ruim 2 keer een tijd van 5 tekens
-		const tf = ["mid", "head", "body", "small"].find(f => 2.4 * BREEDTES[f] <= w - 12) || "small";
-		const th = { mid: 40, head: 26, body: 23, small: 19 }[tf];
-		const y0 = Math.max(0, Math.round((h - th - 20) / 2));
+		// "8:43 – 16:16" is 12 tekens, ruim 2 keer een tijd van 5 tekens. Op een
+		// Toon 2 is zo'n regelkaart in virtuele pixels kleiner dan op een Toon 1,
+		// dus naast de breedte telt ook de hoogte mee: het tekstje eronder moet
+		// er nog bij passen, anders valt het van de kaart af
+		const tf = ["mid", "head", "body", "small"].find(f =>
+			2.4 * BREEDTES[f] <= w - 12 && HOOGTES[f] + 22 <= h) || "small";
+		const th = HOOGTES[tf];
+		const tekst = 2.8 * BREEDTES.small <= w - 12 && th + 22 <= h;
+		const y0 = Math.max(0, Math.round((h - th - (tekst ? 20 : 0)) / 2));
 		el.text(op + " – " + setTxt,
 			{ x: 0, y: y0, w, textAlign: "center", font: tf, color: "text" });
-		el.text("Zon op / onder",
+		if (tekst) el.text("Zon op / onder",
 			{ x: 0, y: y0 + th, w, textAlign: "center", font: "small", color: "muted" });
 		return;
 	}
-	// de tijden schalen mee met de kaart: een grotere kaart, grotere cijfers
-	const tf = h >= 198 && w >= BREEDTES.big + 12 ? "big" : w >= BREEDTES.mid + 12 ? "mid" : "head";
-	const th = tf === "big" ? 86 : tf === "mid" ? 40 : 26;	// hoogte van één tijdblok
-	const lh = tf === "big" ? 26 : 20;	// hoogte van de vaste regel ertussen
+	// de tijden schalen mee met de kaart: een grotere kaart, grotere cijfers;
+	// elk tekstje moet in de breedte passen, want te brede tekst loopt uiteen
+	// over twee regels en overlapt dan de regel eronder
+	const tf = h >= 198 && w >= BREEDTES.big + 12 ? "big"
+		: ["mid", "head", "body", "small"].find(f => w >= BREEDTES[f] + 12) || "small";
+	const th = HOOGTES[tf];					// hoogte van één tijdblok
+	// het vaste tekstje in het kleinste lettertype dat past; past het nergens,
+	// dan maar zonder (op een heel smalle kaart)
+	const lf = 2.8 * BREEDTES[tf === "big" ? "body" : "small"] <= w - 12
+		? (tf === "big" ? "body" : "small") : null;
+	const lh = lf ? (tf === "big" ? 26 : 20) : 4;	// hoogte van de vaste regel ertussen
 	// bij een flinke kaart staat de dagduur eronder, zodat de ruimte gevuld is
-	const dag = w >= 130 && h >= 2 * th + lh + 34;
+	const dag = lf && w >= 130 && h >= 2 * th + lh + 34;
 	const extra = dag ? 26 : 0;
 	const y0 = Math.max(0, Math.round((h - (2 * th + lh + extra)) / 2));
 	el.text(op, { x: 0, y: y0, w, textAlign: "center", font: tf, color: "text" });
-	el.text("Zon op / onder",
-		{ x: 0, y: y0 + th + 1, w, textAlign: "center", font: tf === "big" ? "body" : "small", color: "muted" });
+	if (lf) el.text("Zon op / onder",
+		{ x: 0, y: y0 + th + 1, w, textAlign: "center", font: lf, color: "muted" });
 	el.text(setTxt, { x: 0, y: y0 + th + lh + 1, w, textAlign: "center", font: tf, color: "text" });
 	if (dag) el.text(dagTekst(r),
 		{ x: 0, y: y0 + 2 * th + lh + 3, w, textAlign: "center", font: "small", color: "muted" });
