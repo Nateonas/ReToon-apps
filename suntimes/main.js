@@ -154,24 +154,27 @@ const BREEDTES = { big: 245, mid: 105, head: 68, body: 59, small: 50 };
 const HOOGTES = { big: 86, mid: 40, head: 26, body: 23, small: 19 };
 
 function drawTile(el) {
+	const w = el.width, h = el.height;
 	if (!place) {
-		// zonder bruikbare locatie helpt een hint meer dan een foutmelding
-		el.text(placeError ? "Stel een locatie in" : "Bezig met laden…",
-			{ x: 12, y: el.height / 2 - 12, w: el.width - 24, textAlign: "center", font: "body", color: "muted" });
+		// zonder bruikbare locatie helpt een hint meer dan een foutmelding; op een
+		// smalle kaart kort, want te brede tekst loopt midden in de woorden uiteen
+		const breed = 3.8 * BREEDTES.body <= w - 12;
+		el.text(placeError ? (breed ? "Stel een locatie in" : "Locatie?")
+			: (breed ? "Bezig met laden…" : "Laden…"),
+			{ x: 12, y: h / 2 - 12, w: w - 24, textAlign: "center", font: "body", color: "muted" });
 		return;
 	}
 	const r = sunTimes(new Date(), place.lat, place.lon);
 	const op = r.rise == null ? "–" : hhmm(r.rise), setTxt = r.set == null ? "–" : hhmm(r.set);
-	const w = el.width, h = el.height;
 	// één regelhoogte: de tijden naast elkaar, met het vaste tekstje eronder;
 	// anders onder elkaar, met het grootste lettertype dat in hoogte én breedte past
 	if (h < 100) {
-		// "8:43 – 16:16" is 12 tekens, ruim 2 keer een tijd van 5 tekens. Op een
-		// Toon 2 is zo'n regelkaart in virtuele pixels kleiner dan op een Toon 1,
-		// dus naast de breedte telt ook de hoogte mee: het tekstje eronder moet
-		// er nog bij passen, anders valt het van de kaart af
+		// "8:43 – 16:16" is 12 tekens: ruim 2,8 keer een tijd van 5 tekens, met
+		// wat marge. Op een Toon 2 is zo'n regelkaart in virtuele pixels kleiner
+		// dan op een Toon 1, dus naast de breedte telt ook de hoogte mee: het
+		// tekstje eronder moet er nog bij passen, anders valt het van de kaart af
 		const tf = ["mid", "head", "body", "small"].find(f =>
-			2.4 * BREEDTES[f] <= w - 12 && HOOGTES[f] + 22 <= h) || "small";
+			2.8 * BREEDTES[f] <= w - 12 && HOOGTES[f] + 22 <= h) || "small";
 		const th = HOOGTES[tf];
 		const tekst = 2.8 * BREEDTES.small <= w - 12 && th + 22 <= h;
 		const y0 = Math.max(0, Math.round((h - th - (tekst ? 20 : 0)) / 2));
