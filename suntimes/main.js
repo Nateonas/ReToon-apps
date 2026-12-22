@@ -78,30 +78,23 @@ function zonshoogte(now, lat, lon) {
 // De kaartinstelling (niveau 17): een punt op de kaart onder Apps, of leeg om
 // Thuis uit Home Assistant te volgen — dan leest de app zone.home en watcht
 // hij die. De losse coördinaten gaan boven de kaart, de kaart boven Thuis.
-let place = null;	// { lat, lon, name }
+let place = null;	// { lat, lon }
 let placeError = "";
 
 function findPlace() {
 	const s = S();
-	if (+s.latitude && +s.longitude) {
-		place = { lat: +s.latitude, lon: +s.longitude, name: "" };
-		placeError = "";
-		return;
+	// eigen coördinaten gaan boven de kaart, de kaart boven Thuis
+	if (+s.latitude && +s.longitude)
+		place = { lat: +s.latitude, lon: +s.longitude };
+	else if (s.location && typeof s.location === "object" && +s.location.lat && +s.location.lon)
+		place = { lat: +s.location.lat, lon: +s.location.lon };
+	else {
+		const a = (retoon.state("zone.home") || {}).attributes;
+		place = a && +a.latitude && +a.longitude
+			? { lat: +a.latitude, lon: +a.longitude } : null;
 	}
-	const l = s.location;
-	if (l && typeof l === "object" && +l.lat && +l.lon) {
-		place = { lat: +l.lat, lon: +l.lon, name: "" };
-		placeError = "";
-		return;
-	}
-	const a = (retoon.state("zone.home") || {}).attributes;
-	if (a && +a.latitude && +a.longitude) {
-		place = { lat: +a.latitude, lon: +a.longitude, name: "" };
-		placeError = "";
-		return;
-	}
-	place = null;
-	placeError = "Kies een plek op de kaart onder Apps, of geef Thuis een locatie in Home Assistant";
+	placeError = place ? ""
+		: "Kies een plek op de kaart onder Apps, of geef Thuis een locatie in Home Assistant";
 }
 
 function load() {
