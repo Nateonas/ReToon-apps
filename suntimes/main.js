@@ -147,18 +147,29 @@ function mapPoint(lat, lon, x, y, w, h) {
 }
 
 // ---- tekenen --------------------------------------------------------------------
-// Geschatte breedte van vijf tekens tijd ("16:16") per lettertype: de API
-// kent geen tekstmeting, en een te brede tijd loopt uiteen over twee regels
-// (op hoge smalle kaarten). Liever iets te klein dan over de rand.
-const BREEDTES = { big: 245, mid: 105, head: 68, body: 59, small: 50 };
+// Breedte van vijf tekens tijd ("16:16") per lettertype. De API kent geen
+// tekstmeting; deze waarden zijn gemeten op schermafbeeldingen van de echte
+// app en daarom ruim pittiger dan de eerste schattingen (big was 245, in
+// werkelijkheid is "16:16" in big maar circa 150 px breed). Te ruime waarden
+// lieten de tijden onnodig klein vallen; een restmarge zit in de tekstvakken
+// zelf, die bewust breder zijn dan de kaart (zie SPEL hieronder).
+const BREEDTES = { big: 162, mid: 82, head: 53, body: 46, small: 39 };
 const HOOGTES = { big: 86, mid: 40, head: 26, body: 23, small: 19 };
+// idem, gemeten breedtes van de vaste tekstjes in lettertype small
+const W_VOL = 105;	// "Zon op / onder"
+const W_KORT = 75;	// "op / onder"
+const W_DAG = 118;	// "Dagduur: 7u31m"
+// elk tekstvak mag deze afstand aan beide kanten buiten de kaart steken: een
+// te krap geschatte tekst valt dan eerder in de marge tussen de kaarten dan
+// dat hij midden in de woorden naar een tweede regel loopt
+const SPEL = 12;
 
 function drawTile(el) {
 	const w = el.width, h = el.height;
 	if (!place) {
 		// zonder bruikbare locatie helpt een hint meer dan een foutmelding; op een
 		// smalle kaart kort, want te brede tekst loopt midden in de woorden uiteen
-		const breed = 3.8 * BREEDTES.body <= w - 12;
+		const breed = 3.8 * BREEDTES.body <= w - 12 + 2 * SPEL;
 		el.text(placeError ? (breed ? "Stel een locatie in" : "Locatie?")
 			: (breed ? "Bezig met laden…" : "Laden…"),
 			{ x: 12, y: h / 2 - 12, w: w - 24, textAlign: "center", font: "body", color: "muted" });
@@ -167,10 +178,9 @@ function drawTile(el) {
 	const r = sunTimes(new Date(), place.lat, place.lon);
 	const op = r.rise == null ? "–" : hhmm(r.rise), setTxt = r.set == null ? "–" : hhmm(r.set);
 	// het vaste tekstje tussen/onder de tijden: vol, kort of weg, naar gelang de
-	// breedte — de API meet geen tekst en te brede tekst loopt midden in de
-	// woorden uiteen over meerdere regels
-	const label = 2.8 * BREEDTES.small <= w - 12 ? "Zon op / onder"
-		: 2.0 * BREEDTES.small <= w - 12 ? "op / onder" : "";
+	// gemeten tekstbreedte (zie W_VOL/W_KORT hierboven)
+	const label = W_VOL <= w - 12 + 2 * SPEL ? "Zon op / onder"
+		: W_KORT <= w - 12 + 2 * SPEL ? "op / onder" : "";
 	const lh = label ? 20 : 4;	// hoogte van de tekstregel
 
 	// Elk tekst-element krijgt een eigen vak dat volgens de schatting past, want
@@ -185,10 +195,12 @@ function drawTile(el) {
 		const th = HOOGTES[tf];
 		const y0 = Math.max(0, Math.round((h - th - (label ? 20 : 0)) / 2));
 		const helft = Math.floor((w - 24) / 2);
-		el.text(op, { x: 0, y: y0, w: helft, textAlign: "right", font: tf, color: "text" });
-		el.text("–", { x: helft, y: y0, w: 24, textAlign: "center", font: tf, color: "muted" });
-		el.text(setTxt, { x: w - helft, y: y0, w: helft, textAlign: "left", font: tf, color: "text" });
-		if (label) el.text(label, { x: 0, y: y0 + th, w, textAlign: "center", font: "small", color: "muted" });
+		// elk vak krijgt SPEL speling aan de buitenkant; de uitlijning (rechts/
+		// links/midden) blijft op zijn plek, dus de tekst schuift niet
+		el.text(op, { x: -SPEL, y: y0, w: helft + SPEL, textAlign: "right", font: tf, color: "text" });
+		el.text("–", { x: helft - SPEL, y: y0, w: 24 + 2 * SPEL, textAlign: "center", font: tf, color: "muted" });
+		el.text(setTxt, { x: w - helft, y: y0, w: helft + SPEL, textAlign: "left", font: tf, color: "text" });
+		if (label) el.text(label, { x: -SPEL, y: y0 + th, w: w + 2 * SPEL, textAlign: "center", font: "small", color: "muted" });
 		return true;
 	}
 	function onder() {
@@ -198,14 +210,14 @@ function drawTile(el) {
 			BREEDTES[f] <= w - 12 && 2 * HOOGTES[f] + lh + 2 <= h) || "small";
 		const th = HOOGTES[tf];
 		const stel = tf === "big" ? "body" : "small";	// lettertype van het tekstje
-		const dag = label && 2.0 * BREEDTES.small <= w - 12 && h >= 2 * th + lh + 34;
+		const dag = label && W_DAG <= w - 12 + 2 * SPEL && h >= 2 * th + lh + 34;
 		const extra = dag ? 26 : 0;
 		const y0 = Math.max(0, Math.round((h - (2 * th + lh + extra)) / 2));
-		el.text(op, { x: 0, y: y0, w, textAlign: "center", font: tf, color: "text" });
-		if (label) el.text(label, { x: 0, y: y0 + th + 1, w, textAlign: "center", font: stel, color: "muted" });
-		el.text(setTxt, { x: 0, y: y0 + th + lh + 1, w, textAlign: "center", font: tf, color: "text" });
+		el.text(op, { x: -SPEL, y: y0, w: w + 2 * SPEL, textAlign: "center", font: tf, color: "text" });
+		if (label) el.text(label, { x: -SPEL, y: y0 + th + 1, w: w + 2 * SPEL, textAlign: "center", font: stel, color: "muted" });
+		el.text(setTxt, { x: -SPEL, y: y0 + th + lh + 1, w: w + 2 * SPEL, textAlign: "center", font: tf, color: "text" });
 		if (dag) el.text(dagTekst(r),
-			{ x: 0, y: y0 + 2 * th + lh + 3, w, textAlign: "center", font: "small", color: "muted" });
+			{ x: -SPEL, y: y0 + 2 * th + lh + 3, w: w + 2 * SPEL, textAlign: "center", font: "small", color: "muted" });
 		return true;
 	}
 	if (h < 100) { if (!naast()) onder(); } else onder();
