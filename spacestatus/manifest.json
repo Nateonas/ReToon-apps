@@ -1,0 +1,17 @@
+{
+	"id": "spacestatus",
+	"name": "Spacestatus",
+	"version": "1.5.1",
+	"api": 10,
+	"main": "main.js",
+	"description": "Toont of een hackerspace open of dicht is, te kiezen per kaart uit een lijst van SpaceAPI-feeds. Standaard een aantal bekende Nederlandse hackerspaces. Een tik toont de hele lijst op het volledige scherm.",
+	"author": "SPIX",
+	"tile": { "height": 150 },
+	"settings": [
+		{ "key": "urls", "label": "SpaceAPI-URL's (komma-gescheiden)", "type": "text", "default": "https://hack42.nl/spacestate/json.php, https://ackspace.nl/spaceAPI/, https://bitlair.nl/spaceapi.json, https://hackalot.nl/statejson, https://mqtt.hackerspace-drenthe.nl/spaceapi, https://hermithive.nl/state.json, https://state.hackerspacenijmegen.nl/state.json, https://maakplek.nl/api/, https://space.nurdspace.nl/spaceapi/status.json, https://spaceapi.pixelbar.nl/, https://revspace.nl/status/status.php, https://spaceapi.tkkrlab.nl/" },
+		{ "key": "refresh", "label": "Verversingsinterval (minuten, 1-1440)", "type": "number", "default": 5 }
+	],
+	"cardSettings": [
+		{ "key": "space", "label": "Welke space op deze kaart (typ (een deel van) de naam, bijv. \"Hack42\"; leeg = de eerste uit de lijst)", "type": "text", "default": "" }
+	]
+}
