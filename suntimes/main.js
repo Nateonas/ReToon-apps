@@ -166,45 +166,49 @@ function drawTile(el) {
 	}
 	const r = sunTimes(new Date(), place.lat, place.lon);
 	const op = r.rise == null ? "–" : hhmm(r.rise), setTxt = r.set == null ? "–" : hhmm(r.set);
-	// één regelhoogte: de tijden naast elkaar, met het vaste tekstje eronder;
-	// anders onder elkaar, met het grootste lettertype dat in hoogte én breedte past
-	if (h < 100) {
-		// "8:43 – 16:16" is 12 tekens: ruim 2,8 keer een tijd van 5 tekens, met
-		// wat marge. Op een Toon 2 is zo'n regelkaart in virtuele pixels kleiner
-		// dan op een Toon 1, dus naast de breedte telt ook de hoogte mee: het
-		// tekstje eronder moet er nog bij passen, anders valt het van de kaart af
+	// het vaste tekstje tussen/onder de tijden: vol, kort of weg, naar gelang de
+	// breedte — de API meet geen tekst en te brede tekst loopt midden in de
+	// woorden uiteen over meerdere regels
+	const label = 2.8 * BREEDTES.small <= w - 12 ? "Zon op / onder"
+		: 2.0 * BREEDTES.small <= w - 12 ? "op / onder" : "";
+	const lh = label ? 20 : 4;	// hoogte van de tekstregel
+
+	// Elk tekst-element krijgt een eigen vak dat volgens de schatting past, want
+	// een te breed element loopt naar een tweede regel en overlapt dan de tekst
+	// eronder. Korte kaarten: de tijden naast elkaar, elk in een eigen helft;
+	// hogere kaarten: onder elkaar, dat vult beter. Past het één niet, dan het
+	// ander — zo komt elke tegelgrootte uit op iets dat past.
+	function naast() {
 		const tf = ["mid", "head", "body", "small"].find(f =>
-			2.8 * BREEDTES[f] <= w - 12 && HOOGTES[f] + 22 <= h) || "small";
+			2 * BREEDTES[f] + 24 <= w - 12 && HOOGTES[f] + (label ? 22 : 2) <= h);
+		if (!tf) return false;
 		const th = HOOGTES[tf];
-		const tekst = 2.8 * BREEDTES.small <= w - 12 && th + 22 <= h;
-		const y0 = Math.max(0, Math.round((h - th - (tekst ? 20 : 0)) / 2));
-		el.text(op + " – " + setTxt,
-			{ x: 0, y: y0, w, textAlign: "center", font: tf, color: "text" });
-		if (tekst) el.text("Zon op / onder",
-			{ x: 0, y: y0 + th, w, textAlign: "center", font: "small", color: "muted" });
-		return;
+		const y0 = Math.max(0, Math.round((h - th - (label ? 20 : 0)) / 2));
+		const helft = Math.floor((w - 24) / 2);
+		el.text(op, { x: 0, y: y0, w: helft, textAlign: "right", font: tf, color: "text" });
+		el.text("–", { x: helft, y: y0, w: 24, textAlign: "center", font: tf, color: "muted" });
+		el.text(setTxt, { x: w - helft, y: y0, w: helft, textAlign: "left", font: tf, color: "text" });
+		if (label) el.text(label, { x: 0, y: y0 + th, w, textAlign: "center", font: "small", color: "muted" });
+		return true;
 	}
-	// de tijden schalen mee met de kaart: een grotere kaart, grotere cijfers;
-	// elk tekstje moet in de breedte passen, want te brede tekst loopt uiteen
-	// over twee regels en overlapt dan de regel eronder
-	const tf = h >= 198 && w >= BREEDTES.big + 12 ? "big"
-		: ["mid", "head", "body", "small"].find(f => w >= BREEDTES[f] + 12) || "small";
-	const th = HOOGTES[tf];					// hoogte van één tijdblok
-	// het vaste tekstje in het kleinste lettertype dat past; past het nergens,
-	// dan maar zonder (op een heel smalle kaart)
-	const lf = 2.8 * BREEDTES[tf === "big" ? "body" : "small"] <= w - 12
-		? (tf === "big" ? "body" : "small") : null;
-	const lh = lf ? (tf === "big" ? 26 : 20) : 4;	// hoogte van de vaste regel ertussen
-	// bij een flinke kaart staat de dagduur eronder, zodat de ruimte gevuld is
-	const dag = lf && w >= 130 && h >= 2 * th + lh + 34;
-	const extra = dag ? 26 : 0;
-	const y0 = Math.max(0, Math.round((h - (2 * th + lh + extra)) / 2));
-	el.text(op, { x: 0, y: y0, w, textAlign: "center", font: tf, color: "text" });
-	if (lf) el.text("Zon op / onder",
-		{ x: 0, y: y0 + th + 1, w, textAlign: "center", font: lf, color: "muted" });
-	el.text(setTxt, { x: 0, y: y0 + th + lh + 1, w, textAlign: "center", font: tf, color: "text" });
-	if (dag) el.text(dagTekst(r),
-		{ x: 0, y: y0 + 2 * th + lh + 3, w, textAlign: "center", font: "small", color: "muted" });
+	function onder() {
+		// het grootste lettertype dat in de breedte past én met twee tijden boven
+		// elkaar in de hoogte; bij een flinke kaart staat de dagduur eronder
+		const tf = ["big", "mid", "head", "body", "small"].find(f =>
+			BREEDTES[f] <= w - 12 && 2 * HOOGTES[f] + lh + 2 <= h) || "small";
+		const th = HOOGTES[tf];
+		const stel = tf === "big" ? "body" : "small";	// lettertype van het tekstje
+		const dag = label && 2.0 * BREEDTES.small <= w - 12 && h >= 2 * th + lh + 34;
+		const extra = dag ? 26 : 0;
+		const y0 = Math.max(0, Math.round((h - (2 * th + lh + extra)) / 2));
+		el.text(op, { x: 0, y: y0, w, textAlign: "center", font: tf, color: "text" });
+		if (label) el.text(label, { x: 0, y: y0 + th + 1, w, textAlign: "center", font: stel, color: "muted" });
+		el.text(setTxt, { x: 0, y: y0 + th + lh + 1, w, textAlign: "center", font: tf, color: "text" });
+		if (dag) el.text(dagTekst(r),
+			{ x: 0, y: y0 + 2 * th + lh + 3, w, textAlign: "center", font: "small", color: "muted" });
+		return true;
+	}
+	if (h < 100) { if (!naast()) onder(); } else onder();
 }
 
 function drawScreen(el) {
