@@ -188,9 +188,14 @@ function drawTile(el) {
 	// eronder. Korte kaarten: de tijden naast elkaar, elk in een eigen helft;
 	// hogere kaarten: onder elkaar, dat vult beter. Past het één niet, dan het
 	// ander — zo komt elke tegelgrootte uit op iets dat past.
+	// De vakken mogen SPEL buiten de kaart (horizontaal en verticaal), dus de
+	// voorwaarden toetsen op w + speling in plaats van op de kale kaart: de
+	// tijden staan rechts- c.q. linksuitgelijnd, een te ruim geschatte tijd
+	// loopt dus naar de kaartmarge toe en niet naar de streep of de andere
+	// tijd; verticaal geldt hetzelfde voor de gecentreerde tijden.
 	function naast() {
 		const tf = ["mid", "head", "body", "small"].find(f =>
-			2 * BREEDTES[f] + 24 <= w - 12 && HOOGTES[f] + (label ? 22 : 2) <= h);
+			2 * BREEDTES[f] + 8 <= w && HOOGTES[f] + (label ? 22 : 2) <= h + 8);
 		if (!tf) return false;
 		const th = HOOGTES[tf];
 		const y0 = Math.max(0, Math.round((h - th - (label ? 20 : 0)) / 2));
@@ -207,10 +212,10 @@ function drawTile(el) {
 		// het grootste lettertype dat in de breedte past én met twee tijden boven
 		// elkaar in de hoogte; bij een flinke kaart staat de dagduur eronder
 		const tf = ["big", "mid", "head", "body", "small"].find(f =>
-			BREEDTES[f] <= w - 12 && 2 * HOOGTES[f] + lh + 2 <= h) || "small";
+			BREEDTES[f] <= w + SPEL && 2 * HOOGTES[f] + lh + 2 <= h + 8) || "small";
 		const th = HOOGTES[tf];
 		const stel = tf === "big" ? "body" : "small";	// lettertype van het tekstje
-		const dag = label && W_DAG <= w - 12 + 2 * SPEL && h >= 2 * th + lh + 34;
+		const dag = label && W_DAG <= w + SPEL && h >= 2 * th + lh + 34 - 8;
 		const extra = dag ? 26 : 0;
 		const y0 = Math.max(0, Math.round((h - (2 * th + lh + extra)) / 2));
 		el.text(op, { x: -SPEL, y: y0, w: w + 2 * SPEL, textAlign: "center", font: tf, color: "text" });
