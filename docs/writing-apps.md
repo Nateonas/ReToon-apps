@@ -67,6 +67,7 @@ The folder name is the app's `id`: lower case letters, digits and `-`.
 | `main` | The code file, in the folder |
 | `description`, `author` | Shown in the web interface |
 | `tile.height` | The card's height in screen pixels (60–520, default 150). A page can override it with `"height"` on the card |
+| `tile.bleed` | `true` (level 19): on a page of its own the app draws to the edges of the screen, see [A whole screen](#a-whole-screen) |
 | `settings` | What the user can set in the web interface, see below |
 | `services` | The Home Assistant services the app calls with `retoon.call` (level 7), for example `["media_player.join", "media_player.unjoin"]`, or `["media_player.*"]` for a whole domain. Other services are refused. The web interface shows the list with the app, also before it is installed, so list only what the app needs |
 | `cameras` | The Home Assistant cameras the app shows with `el.image({ camera })` (level 8), for example `["camera.door"]`, or `["camera.*"]` for any camera, as when the user picks it in the settings. From level 15 also Home Assistant image entities, `"image.guest_wifi"` or `"image.*"` for any. Other cameras and images are refused; the web interface shows the list with the app |
@@ -88,6 +89,7 @@ The web interface makes a form from `settings`. The values are in
 | `color` | A colour list (white, red, teal…, or an own colour); level 9 | a colour name or `"#rrggbb"`, `""` for Standard (the app's own): give it straight to `color` or `bg` |
 | `select` | A list to choose from; `options`: values (`["small", "large"]`) or `[{ "value": "small", "label": "Small" }]`; level 9 | the chosen value, a string |
 | `location` | A map: Home Assistant's home location as the default, this device's location (the browser asks), or a place tapped on the map; level 17 | `{ lat, lon, source }` (`source` `"browser"` or `"map"`), or `""`: follow Home Assistant's home location, which the app reads from `zone.home` (`attributes.latitude`, `attributes.longitude`; `watch` it) |
+| `list` | A list of entries the user adds and removes, each with its own `fields`; level 19, see [Repeated settings](#repeated-settings) | `[{ <field keys> }]` |
 
 `units` (with `entity` and `entities`) limits the picker to entities in those
 units, e.g. `["W", "kW"]`. See `powerflow/manifest.json` for an `entities`
@@ -117,6 +119,34 @@ and in `cardSettings`):
 
 Older ReToon versions show a section as an empty field, so an app that uses
 them needs `"api": 14`.
+
+### Repeated settings
+
+A setting of type `list` (level 19, in `settings` and in `cardSettings`)
+repeats a small form for every entry the user adds, for example news
+sources, cameras or places:
+
+```json
+{ "key": "feeds", "label": "Sources", "type": "list", "default": [], "max": 10,
+  "addLabel": "Add a source", "itemLabel": "name", "fields": [
+	{ "key": "name", "label": "Name", "type": "text" },
+	{ "key": "url", "label": "Address", "type": "text" },
+	{ "key": "kind", "label": "Kind", "type": "select", "options": ["rss", "p2000"], "default": "rss" },
+	{ "key": "radius", "label": "Radius (km)", "type": "number", "default": 10, "showIf": { "kind": "p2000" } }
+] }
+```
+
+The app gets a list of objects:
+`[{ "name": "NOS", "url": "https://...", "kind": "rss", "radius": 10 }]`.
+
+- `fields` are settings as above, of any type but `list`, `entities` and
+  `section`. `showIf` looks at the fields of the entry first, then at the
+  settings around the list.
+- `itemLabel` is the key of the field that names an entry in the web
+  interface; without it (or while it is empty) entries have a number.
+- `max` is the most entries (standard 50), `addLabel` the text of the button.
+- An entry saved before you added a field does not have that field until
+  the user saves again: `item.radius ?? 10`.
 
 ### Settings per card
 
@@ -317,6 +347,17 @@ the other Home Assistant colour names).
 The font has Latin, Greek and Cyrillic letters and the usual symbols
 (`°`, `€`, `–`, `…`), but no emoji.
 
+### A whole screen
+
+A card that has a page without the navigation bar to itself (or the dimmed
+page) and fills it, 12 columns by 8 rows, gets the whole screen from ReToon
+1.119 on: no margins around it and no rounded corners. The 12 px padding
+stays, so text does not end up against the edge. An app that wants to draw to
+the edges themselves, a picture for example, has `"bleed": true` in its
+manifest's `tile` (level 19); its area is then the whole screen, 1024 × 600.
+Everywhere else its card looks as any other, with padding. Always use
+`el.width` and `el.height`; the size tells which of the two it is.
+
 ### Drawing efficiently
 
 `retoon.update()` throws away everything drawn before and calls the draw
@@ -376,6 +417,7 @@ start it.
 | 16 | `el.qr`: a QR code of a text, drawn by the Toon (ReToon 1.95 and later) |
 | 17 | An app's own WAV sounds; `retoon.model`; settings of type `location`, a map (ReToon 1.98 and later) |
 | 18 | Pictures from the app's own folder: `el.image({ file })`, `el.set({ file })`, `retoon.preload` (ReToon 1.102 and later) |
+| 19 | Settings of type `list`; `tile.bleed` (ReToon 1.119 and later) |
 
 ## Trying it, and publishing it
 

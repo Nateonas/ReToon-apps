@@ -25,7 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REQUIRED = ("id", "name", "version", "api", "main", "description", "author")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{0,46}$")
 VERSION = re.compile(r"^\d+\.\d+\.\d+$")
-SETTING_TYPES = {"text", "secret", "number", "bool", "entity", "entities", "color", "select", "location"}
+SETTING_TYPES = {"text", "secret", "number", "bool", "entity", "entities", "color", "select", "location", "list"}
 SERVICE = re.compile(r"^[a-z0-9_]+\.([a-z0-9_]+|\*)$")	# "media_player.join", "media_player.*"
 CAMERA = re.compile(r"^(camera|image)\.([a-z0-9_]+|\*)$")	# "camera.door", "camera.*", "image.*"
 MAX_SIZE = 1 << 20	# an app is packed to at most this many bytes
@@ -70,6 +70,8 @@ def check(folder, m, base=ROOT):
 	for s in card_settings:
 		if isinstance(s, dict) and s.get("type") == "secret":
 			fail(folder, f"card setting {s.get('key')!r}: a secret cannot be per card (the page shows it)")
+	if isinstance(m.get("tile"), dict) and m["tile"].get("bleed") and m["api"] < 19:
+		fail(folder, '"tile": {"bleed": true} needs "api" 19 or higher')
 	for s in m.get("settings", []) + card_settings:
 		if isinstance(s, dict) and (s.get("type") == "section" or "showIf" in s):
 			if m["api"] < 14:
@@ -81,6 +83,8 @@ def check(folder, m, base=ROOT):
 		if "key" not in s or s.get("type") not in SETTING_TYPES:
 			fail(folder, f"setting {s.get('key')!r}: needs a key and a type "
 			     f"({', '.join(sorted(SETTING_TYPES))})")
+		elif s["type"] == "list":
+			check_list(folder, m, s, s in card_settings)
 		elif s["type"] == "location" and m["api"] < 17:
 			fail(folder, f"setting {s['key']!r}: type 'location' needs \"api\" 17 or higher")
 		elif s["type"] in ("color", "select") and m["api"] < 9:
@@ -90,6 +94,33 @@ def check(folder, m, base=ROOT):
 			if not isinstance(opts, list) or not opts or not all(
 					isinstance(o, (str, int, float)) or (isinstance(o, dict) and "value" in o) for o in opts):
 				fail(folder, f"setting {s['key']!r}: a select needs \"options\", a list of values or of {{ value, label }}")
+
+
+def check_list(folder, m, s, per_card):
+	"""a setting of type "list": its fields are settings of their own"""
+	key = s["key"]
+	if m["api"] < 19:
+		fail(folder, f"setting {key!r}: type 'list' needs \"api\" 19 or higher")
+	fields = s.get("fields")
+	if not isinstance(fields, list) or not fields:
+		fail(folder, f"setting {key!r}: a list needs \"fields\", a list of settings")
+	keys = []
+	for f in fields:
+		if not isinstance(f, dict) or "key" not in f or f.get("type") not in SETTING_TYPES - {"list", "entities"}:
+			fail(folder, f"setting {key!r}: each of its fields needs a key and a type, not list, entities or section")
+		if per_card and f["type"] == "secret":
+			fail(folder, f"card setting {key!r}: a secret cannot be per card (the page shows it)")
+		if "showIf" in f and not (isinstance(f["showIf"], dict) and f["showIf"]):
+			fail(folder, f"setting {key!r}: \"showIf\" must be an object like {{\"kind\": \"camera\"}}")
+		if f["type"] == "select" and not (isinstance(f.get("options"), list) and f["options"]):
+			fail(folder, f"setting {key!r}: a select needs \"options\"")
+		keys.append(f["key"])
+	if len(set(keys)) != len(keys):
+		fail(folder, f"setting {key!r}: two fields have the same key")
+	if "itemLabel" in s and s["itemLabel"] not in keys:
+		fail(folder, f"setting {key!r}: \"itemLabel\" must be the key of one of its fields")
+	if "max" in s and (not isinstance(s["max"], int) or s["max"] < 1):
+		fail(folder, f"setting {key!r}: \"max\" must be a whole number from 1")
 
 
 def pack(folder):
