@@ -1,0 +1,2 @@
+toon1 ef5a44edd42feb1d2d1a68bdf7c43e0c1b86b5b37c2631505e9d90760ba05b9d 2642684 https://github.com/ToonSoftwareCollective/doomtoon/releases/download/retoon-1.2.0/doom-toon1.tar.gz
+toon2 2c60426e1fe46f6518becf8de9aa70c5a1b4f5d7232249d20aee015e9f2ac06b 2620346 https://github.com/ToonSoftwareCollective/doomtoon/releases/download/retoon-1.2.0/doom-toon2.tar.gz

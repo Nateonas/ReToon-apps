@@ -29,6 +29,9 @@ SETTING_TYPES = {"text", "secret", "number", "bool", "entity", "entities", "colo
 SERVICE = re.compile(r"^[a-z0-9_]+\.([a-z0-9_]+|\*)$")	# "media_player.join", "media_player.*"
 CAMERA = re.compile(r"^(camera|image)\.([a-z0-9_]+|\*)$")	# "camera.door", "camera.*", "image.*"
 MAX_SIZE = 1 << 20	# an app is packed to at most this many bytes
+PROGRAM_FROM = "https://github.com/ToonSoftwareCollective/"	# the Toons refuse any other place
+MAX_PROGRAM = 20000000
+PROGRAM = re.compile(r"^(toon1|toon2) ([0-9a-f]{64}) (\d+) (https://\S+\.tar\.gz)$")
 
 
 def fail(app, msg):
@@ -123,6 +126,31 @@ def check_list(folder, m, s, per_card):
 		fail(folder, f"setting {key!r}: \"max\" must be a whole number from 1")
 
 
+def program(folder, m, base=ROOT):
+	"""package.txt, for an app with a program of its own: its largest size"""
+	path = os.path.join(base, folder, "package.txt")
+	if not os.path.exists(path):
+		return 0
+	if m["api"] < 20:
+		fail(folder, 'package.txt needs "api" 20 or higher')
+	sizes = {}
+	with open(path, encoding="utf-8") as fh:
+		for line in fh.read().splitlines():
+			p = PROGRAM.match(line)
+			if not p:
+				fail(folder, "package.txt: each line is \"toon1|toon2 <sha256> <bytes> <https address of a .tar.gz>\"")
+			if p[1] in sizes:
+				fail(folder, f"package.txt has two lines for {p[1]}")
+			if not p[4].startswith(PROGRAM_FROM):
+				fail(folder, f"package.txt: the program must be under {PROGRAM_FROM}")
+			sizes[p[1]] = int(p[3])
+	if not sizes:
+		fail(folder, "package.txt is empty")
+	if not all(0 < n <= MAX_PROGRAM for n in sizes.values()):
+		fail(folder, f"package.txt: a program may be at most {MAX_PROGRAM} bytes")
+	return max(sizes.values())
+
+
 def pack(folder):
 	"""The app's files as a tar.gz, the same bytes for the same files."""
 	raw = io.BytesIO()
@@ -159,7 +187,9 @@ def main():
 	if len(sys.argv) == 3 and sys.argv[1] == "--check":
 		path = os.path.abspath(sys.argv[2])
 		folder = os.path.basename(path)
-		check(folder, load(path, folder), os.path.dirname(path))
+		m = load(path, folder)
+		check(folder, m, os.path.dirname(path))
+		program(folder, m, os.path.dirname(path))
 		print(f"{folder}: ok")
 		return
 	if len(sys.argv) != 2:
@@ -173,6 +203,7 @@ def main():
 			continue
 		m = load(os.path.join(ROOT, folder), folder)
 		check(folder, m)
+		prog = program(folder, m)
 		data = pack(folder)
 		if len(data) > MAX_SIZE:
 			fail(folder, f"packed it is {len(data)} bytes, more than {MAX_SIZE}")
@@ -184,6 +215,7 @@ def main():
 			"api": m["api"], "description": m["description"],
 			"author": m["author"], "services": m.get("services", []),
 			"cameras": m.get("cameras", []),
+			**({"program": prog} if prog else {}),	# bytes to download, told before installing
 			"file": file, "size": len(data),
 			"sha256": hashlib.sha256(data).hexdigest(),
 		})

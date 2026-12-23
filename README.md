@@ -16,6 +16,7 @@ and optionally a full screen that opens when the card is tapped.
 | [sonos](sonos) | Control Sonos speakers through Home Assistant: the playing group, volume, play/pause, building groups and choosing content ([setup](docs/sonos-app.md)) |
 | [agenda](agenda) | Upcoming events from one or more Home Assistant calendars (iCloud, Google, CalDAV…), with own calendars and title per card ([setup](docs/agenda-app.md)) |
 | [regenradar](regenradar) | Rain forecast for the next two hours from Buienradar, per 5 minutes, as a graph coloured by how heavy the rain is ([setup](regenradar/README.md)) |
+| [doom](doom) | The game Doom (shareware version), to play with a keyboard or a game pad. Installs a program of its own; ReToon 1.120 or later ([how to play](doom/README.md)) |
 
 ## ReToon repositories
 

@@ -1,0 +1,20 @@
+{
+	"id": "doom",
+	"name": "DOOM",
+	"version": "1.2.0",
+	"api": 20,
+	"main": "main.js",
+	"description": "The game Doom (shareware version), to play with a keyboard or a game pad: USB, or Bluetooth on a Toon 2. Hold a finger on the screen for three seconds to come back to ReToon.",
+	"author": "Igor Ybema",
+	"tile": {
+		"height": 150
+	},
+	"settings": [
+		{
+			"key": "volume",
+			"label": "Sound volume in Doom (0-100, 0 = off)",
+			"type": "number",
+			"default": 15
+		}
+	]
+}

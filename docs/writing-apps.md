@@ -391,6 +391,44 @@ When the code throws while starting or drawing, the card shows the error
 instead. A failing fetch rejects its Promise: catch it, and draw a message
 from a variable.
 
+## A program of its own
+
+Most apps need only JavaScript. For something that cannot be done with it, such
+as a game, an app can bring a program that runs directly on the Toon, next to
+ReToon (level 20, ReToon 1.120 and later). [doom](../doom) is an example.
+
+The app stays an ordinary app folder, with a `package.txt` next to the
+manifest: one line per Toon model the program is for.
+
+```
+toon1 <sha256> <bytes> <address of a .tar.gz>
+toon2 <sha256> <bytes> <address of a .tar.gz>
+```
+
+- The archive must be on `https://github.com/ToonSoftwareCollective/`, at most
+  20 MB. ReToon refuses any other place, and an archive with another checksum.
+  So open an issue or a pull request first: the program, with its source and
+  licences, gets a place there after it has been read.
+- The archive has one folder with an `install.sh` in it. ReToon unpacks it in
+  memory and runs `install.sh` with `TOON_APP` set to the app's id, also for an
+  update; `install.sh remove` runs from `/mnt/data/<id>` when the app is removed. It installs in
+  `/mnt/data/<id>` and nowhere else, apart from a start script in
+  `/mnt/data/toon-os/bootscripts`. `/mnt/data` is read-only: make it writable
+  for the moment of writing only.
+- When it fails, `install.sh` ends with an exit code other than 0 and a last
+  line `install.sh: <the reason>`; the web interface shows that reason.
+- A Toon 1 has an ARMv5 processor without floating point unit and about 13 to
+  19 MB of room; a Toon 2 has an ARMv7 one. ReToon does not install a program
+  that would leave no room for its own updates.
+- The app still cannot start programs. It talks with the program over the
+  [Toon's own broker](#mqtt-on-the-toon): the program waits for a message.
+- A program that takes over the whole screen writes `<its pid> <its name>` to
+  `/run/toon/screen-owner` and stops ReToon's screen; when it is gone, ReToon
+  brings its screen back.
+
+The web interface tells the user that the app installs a program and how large
+it is, and asks before it does.
+
 ## API levels
 
 The manifest's `api` is the lowest level of this interface the app needs. A
@@ -418,6 +456,7 @@ start it.
 | 17 | An app's own WAV sounds; `retoon.model`; settings of type `location`, a map (ReToon 1.98 and later) |
 | 18 | Pictures from the app's own folder: `el.image({ file })`, `el.set({ file })`, `retoon.preload` (ReToon 1.102 and later) |
 | 19 | Settings of type `list`; `tile.bleed` (ReToon 1.119 and later) |
+| 20 | `package.txt`: an app with a program of its own, see [A program of its own](#a-program-of-its-own) (ReToon 1.120 and later) |
 
 ## Trying it, and publishing it
 
