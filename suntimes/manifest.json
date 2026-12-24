@@ -1,0 +1,29 @@
+{
+	"id": "suntimes",
+	"name": "SunTimes",
+	"version": "1.1.5",
+	"api": 17,
+	"main": "main.js",
+	"description": "Zonsopgang en zonsondergang, groot en gecentreerd op de kaart. Het detailscherm toont een wereldkaart met de dag- en nachtzone en een stipje bij de eigen woonplaats (die.net World Sunlight Map).",
+	"author": "Nateonas",
+	"settings": [
+		{
+			"key": "location",
+			"label": "Locatie: punt op de kaart (leeg = Thuis uit Home Assistant)",
+			"type": "location",
+			"default": ""
+		},
+		{
+			"key": "latitude",
+			"label": "Of breedtegraad, bijv. 52.26 (gaat boven de kaart)",
+			"type": "number",
+			"default": 0
+		},
+		{
+			"key": "longitude",
+			"label": "Of lengtegraad, bijv. 5.61 (gaat boven de kaart)",
+			"type": "number",
+			"default": 0
+		}
+	]
+}
