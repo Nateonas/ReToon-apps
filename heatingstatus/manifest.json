@@ -1,8 +1,8 @@
 {
   "id": "heatingstatus",
   "name": "Verwarmingsstatus",
-  "version": "1.4.0",
-  "api": 14,
+  "version": "1.5.0",
+  "api": 18,
   "main": "main.js",
   "description": "Toont de lokale status van ruimteverwarming, warm tapwater en warmtevraag.",
   "author": "dEADkIRK",
@@ -10,6 +10,7 @@
   "cardSettings": [
     { "key": "blackBackground", "label": "Zwarte achtergrond", "type": "bool", "default": false },
     { "key": "iconOnly", "label": "Alleen icoon", "type": "bool", "default": false },
+    { "key": "animateActive", "label": "Subtiele animatie bij actief", "type": "bool", "default": true },
     { "type": "section", "label": "Icoonkleuren", "collapsed": true },
     { "key": "heatingIconColor", "label": "Icoonkleur · Verwarmt", "type": "color", "default": "" },
     { "key": "hotWaterIconColor", "label": "Icoonkleur · Tapwater actief", "type": "color", "default": "" },
