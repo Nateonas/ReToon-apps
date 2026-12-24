@@ -63,6 +63,9 @@ function applyStyle(el, settings) {
 // Only forecasts are cached; current conditions are read live on every draw.
 let forecast = [];
 let forecastUnit = "";
+let forecastLoadedAt = 0;
+let forecastStale = false;
+const FORECAST_MAX_AGE = 6 * 60 * 60 * 1000;
 let forecastMessage = "Kies een weerentiteit bij Apps";
 let followedEntity = null;
 let followedSun = null;
@@ -75,6 +78,7 @@ function dateKey(date) {
     return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
 }
 function forecastDays() {
+    if (!forecastLoadedAt || Date.now() - forecastLoadedAt > FORECAST_MAX_AGE) return [];
     const today = dateKey(new Date());
     return forecast.filter(day => day.date >= today).slice(0, 5);
 }
@@ -102,12 +106,15 @@ async function loadForecast(generation) {
         });
         days.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
         forecast = days;
+        forecastLoadedAt = Date.now();
+        forecastStale = false;
         const current = retoon.state(id);
         forecastUnit = String(current && current.attributes && current.attributes.temperature_unit || "");
         forecastMessage = "Geen dagelijkse voorspelling beschikbaar.";
     } catch (error) {
         if (generation !== forecastGeneration) return;
-        forecast = [];
+        forecastStale = true;
+        if (!forecastLoadedAt || Date.now() - forecastLoadedAt > FORECAST_MAX_AGE) forecast = [];
         forecastMessage = "Verwachting niet beschikbaar. Nieuwe poging volgt.";
         retry = true;
     } finally {
@@ -308,6 +315,10 @@ function screen(el, card) {
         text(el, forecastMessage, pad, 393, "body", "muted", el.width - 2 * pad);
         return;
     }
+    if (forecastStale) {
+        const age = Math.max(1, Math.floor((Date.now() - forecastLoadedAt) / 60000));
+        text(el, "Eerdere verwachting · " + age + " min oud · nieuwe poging volgt", 185, 355, "small", "muted", el.width - 210);
+    }
     const unit = a.temperature_unit || forecastUnit;
     const width = (el.width - 2 * pad) / 5;
     days.forEach((day, i) => {
@@ -336,6 +347,8 @@ function follow() {
     forecastTimer = null;
     forecast = [];
     forecastUnit = "";
+    forecastLoadedAt = 0;
+    forecastStale = false;
     forecastMessage = id ? "Verwachting laden\u2026" : "Kies een weerentiteit bij Apps";
     watchSources(id);
     retoon.update();

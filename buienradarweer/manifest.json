@@ -1,7 +1,7 @@
 {
   "id": "buienradarweer",
   "name": "BuienradarWeer",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "api": 14,
   "main": "main.js",
   "description": "Actueel weer en vijfdaagse verwachting uit Home Assistant, met uiterlijk en metingen per kaart. Vereist ReToon 1.86 of hoger.",

@@ -67,3 +67,5 @@ tools/push-app.sh <toon-adres> <pad-naar-buienradarweer>
 Dit installeert de app en herstart de scherminterface. Controleer daarna de kaart, het detailscherm, de voorspelling en de verversing bij attribuutwijzigingen. De app gebruikt uitsluitend de gedocumenteerde [ReToon-app-API](https://github.com/ToonSoftwareCollective/ReToon-apps/blob/main/docs/writing-apps.md).
 
 Licentie: GPL-2.0-or-later. Dit project is een onafhankelijke ReToon-app en is niet verbonden aan Buienradar.
+
+Bij een tijdelijke fout blijft een eerder opgehaalde verwachting maximaal zes uur zichtbaar, met een melding van de ouderdom. Bij een andere weerbron wordt de oude verwachting direct gewist.
