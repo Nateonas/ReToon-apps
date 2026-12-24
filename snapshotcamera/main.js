@@ -65,10 +65,15 @@ function cameraName(settings, id, index, state) {
 }
 
 // JSON fingerprint of names and availability, so changes can be compared cheaply.
+function availability(state) {
+    if (!state) return "missing";
+    if (state.state === "unavailable" || state.state === "unknown") return "unavailable";
+    return "available";
+}
 function displayState(settings) {
     return JSON.stringify(cameras(settings).map((id, index) => {
         const state = validCamera(id) ? retoon.state(id) : null; // null when the id is not a valid camera
-        return [cameraName(settings, id, index, state), Boolean(state && state.state === "unavailable")];
+        return [cameraName(settings, id, index, state), availability(state)];
     }));
 }
 
@@ -129,7 +134,7 @@ function panel(el, settings, id, index, x, width, height, large) {
             h: Math.max(1, height - 86 - 2 * b) }
         : { x: b, y: b, w: Math.max(1, width - 2 * b), h: Math.max(1, height - 2 * b) };
     let drawn = false; // whether a picture (not a placeholder text) was drawn
-    if (valid && (!state || state.state !== "unavailable")) {
+    if (valid && availability(state) === "available") {
         // ReToon owns authentication, reconnects and visible-image lifecycle.
         // align centers the picture in the panel; on the full screen the area's
         // middle sits 9 px under the panel's (52 above, 34 below), hence the
@@ -147,11 +152,11 @@ function panel(el, settings, id, index, x, width, height, large) {
         box.image(image);
         drawn = true;
     } else {
-        box.text(!valid ? "Kies een camera-entiteit onder Apps" : "Camera niet beschikbaar",
+        box.text(!valid ? "Kies een camera-entiteit onder Apps" : !state ? "Wachten op camera" : "Camera niet beschikbaar",
             { x: area.x + 20, y: area.y + area.h / 2 - 10, w: Math.max(1, area.w - 40),
                 textAlign: "center", color: "muted", font: "small" });
     }
-    const status = streaming ? "MJPEG · max. " + frameRate(settings) + " fps"
+    const status = valid && !state ? "Controleer camerakeuze" : streaming ? "MJPEG · max. " + frameRate(settings) + " fps"
         : "Snapshot · " + interval(settings) + " s";
     if (large) {
         box.icon("mdi:video", { x: 12, y: 10, size: "small", color: "accent" });

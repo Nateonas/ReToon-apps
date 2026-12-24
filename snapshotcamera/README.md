@@ -76,3 +76,5 @@ De app maakt zelf geen opnamen of logbestanden. ReToon en Home Assistant houden 
 ## Licentie
 
 GPL-2.0-or-later; zie LICENSE.
+
+Een ontbrekende camera-entiteit krijgt een aparte melding om de camerakeuze te controleren. Tijdens het verbinden wacht de kaart op de entiteitsgegevens; zodra die beschikbaar zijn verschijnt het beeld automatisch.
