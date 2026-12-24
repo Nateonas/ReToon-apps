@@ -74,3 +74,5 @@ and [action documentation](https://www.home-assistant.io/actions/recorder.get_st
 Other display modes only read entity states.
 
 Meter Studio 1.3.8 has not yet been tested on physical Toon 1 hardware.
+
+Stable current-value cards no longer redraw every minute. History still refreshes on its existing schedule and at a day change. Watches remain registered for the rendered cards until settings change or the dashboard reloads.

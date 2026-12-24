@@ -1,7 +1,7 @@
 {
   "id": "meter-studio",
   "name": "Meter Studio",
-  "version": "1.3.8",
+  "version": "1.3.9",
   "api": 12,
   "main": "main.js",
   "description": "Grote meterkaarten voor energie, water en binnenklimaat, met instellingen per tegel.",

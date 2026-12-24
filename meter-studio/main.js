@@ -14,6 +14,10 @@ const UNITS={w:['power',1,'W'],kw:['power',1000,'kW'],wh:['energy',.001,'Wh'],kw
 const DAY_NAMES=['Zo','Ma','Di','Wo','Do','Vr','Za'];
 const seen=new Map(),histories=new Map();
 let queued=false,watchKey='',generation=0,activeLoads=0;
+const fingerprints=new Map();
+let lastHistoryDay=dayKey(new Date());
+function sensorFingerprint(id){const s=retoon.state(id);return JSON.stringify(s?[s.state,s.value,s.unit,s.name]:null);}
+function meterChanged(){let changed=false;for(const id of seen.keys()){const next=sensorFingerprint(id);if(fingerprints.get(id)!==next){fingerprints.set(id,next);changed=true;}}if(changed)retoon.update();}
 function finite(v){return typeof v==='number'&&Number.isFinite(v);}
 function numeric(st){if(!st||['unknown','unavailable',''].includes(st.state))return null;if(finite(st.value))return st.value;const s=String(st.state).trim();return /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(s)?Number(s.replace(',','.')):null;}
 function unitKey(u){return String(u||'').trim().toLowerCase().replace(/³/g,'3').replace(/\s/g,'');}
@@ -38,10 +42,11 @@ function register(c){
 function schedule(){if(!queued){queued=true;setTimeout(flush,0);}}
 function flush(){
  queued=false;const now=Date.now();
- for(const [id,t] of seen)if(now-t>3600000)seen.delete(id);
+ // Dashboard changes reload the app; retain the union of its rendered cards.
+ // A stable, still-visible card must not lose its subscription after an hour.
  const ids=[...seen.keys()].sort(),key=ids.join('|');
- if(key!==watchKey){watchKey=key;retoon.watch(ids,()=>retoon.update());retoon.update();}
- for(const [key,h] of histories){if(now-h.touched>3600000&&!h.busy){histories.delete(key);continue;}if(activeLoads<2&&!h.busy&&now-h.attempt>=60000&&(now-h.loaded>=900000||h.day!==dayKey(new Date())))loadHistory(key,h);}
+ if(key!==watchKey){watchKey=key;for(const id of ids)fingerprints.set(id,sensorFingerprint(id));retoon.watch(ids,meterChanged);retoon.update();}
+ for(const [key,h] of histories){if(activeLoads<2&&!h.busy&&now-h.attempt>=60000&&(now-h.loaded>=900000||h.day!==dayKey(new Date())))loadHistory(key,h);}
 }
 async function loadHistory(key,h){
  const current=retoon.state(h.entity),sourceUnit=current&&UNITS[unitKey(current.unit||current.attributes&&current.attributes.unit_of_measurement)],u=UNITS[unitKey(h.unit)];
@@ -258,5 +263,5 @@ function draw(el,card,full){
 }
 retoon.tile((el,card)=>draw(el,card,false));
 retoon.screen((el,card)=>draw(el,card,true));
-retoon.onSettings(()=>{generation++;seen.clear();histories.clear();retoon.update();schedule();});
-setInterval(()=>{flush();retoon.update();},60000);
+retoon.onSettings(()=>{generation++;seen.clear();histories.clear();fingerprints.clear();retoon.update();schedule();});
+setInterval(()=>{flush();const today=dayKey(new Date());if(today!==lastHistoryDay){lastHistoryDay=today;if(histories.size)retoon.update();}},60000);
